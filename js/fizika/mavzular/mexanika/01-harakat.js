@@ -2,11 +2,11 @@ window.CURRENT_TOPIC = {
   headerTitle: "1.1. Mexanik harakat, sanoq sistemasi va harakatning nisbiyligi",
   content: String.raw`
     <style>
-      .ac-sec { background: rgba(128,128,128,0.06); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; line-height: 1.65; }
+      .ac-sec { background: rgba(128,128,128,0.06); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; line-height: 1.65; max-width: 100%; box-sizing: border-box; }
       .ac-h { color: var(--accent); font-weight: 800; font-size: 1.1rem; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 2px solid var(--accent); }
       .ac-rule { background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.35); border-left: 4px solid #38bdf8; border-radius: 8px; padding: 10px 14px; margin: 10px 0; }
       .ac-thm { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.35); border-left: 4px solid #f59e0b; border-radius: 8px; padding: 10px 14px; margin: 10px 0; }
-      .ac-proof { background: rgba(128,128,128,0.05); border-left: 3px solid var(--accent); padding: 10px 14px; margin: 8px 0 12px 0; font-size: 0.95rem; }
+      .ac-proof { background: rgba(128,128,128,0.05); border-left: 3px solid var(--accent); padding: 10px 14px; margin: 8px 0 12px 0; font-size: 0.95rem; overflow-x: auto; }
       .ac-tag { display: inline-block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; padding: 2px 7px; border-radius: 4px; margin-bottom: 4px; }
       .ac-tag-def { background: rgba(56,189,248,0.2); color: #38bdf8; }
       .ac-tag-thm { background: rgba(245,158,11,0.2); color: #f59e0b; }
@@ -18,7 +18,7 @@ window.CURRENT_TOPIC = {
       .ac-btn.active, .ac-btn-p { background: var(--accent); color: #fff; border-color: var(--accent); }
       .ac-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 8px; }
       .ac-stat { background: rgba(128,128,128,0.1); padding: 8px 10px; border-radius: 7px; font-size: 0.88rem; }
-      .ac-sol { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: rgba(128,128,128,0.07); border-left: 3px solid #10b981; font-size: 0.94rem; }
+      .ac-sol { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: rgba(128,128,128,0.07); border-left: 3px solid #10b981; font-size: 0.94rem; overflow-x: auto; }
       .ac-sol.open { display: block; }
       .ac-qcard { border: 1px solid var(--border); border-radius: 9px; padding: 12px; margin-bottom: 12px; background: rgba(128,128,128,0.04); }
       .ac-opt { display: block; width: 100%; text-align: left; margin: 6px 0; padding: 9px 12px; border-radius: 7px; border: 1px solid var(--border); background: rgba(128,128,128,0.07); color: inherit; cursor: pointer; font-size: 0.92rem; }
@@ -38,7 +38,7 @@ window.CURRENT_TOPIC = {
 
       <div class="ac-rule">
         <span class="ac-tag ac-tag-def">Ta'rif 1.2 — Moddiy nuqta</span><br>
-        O'lchamlari va shaklini berilgan masala shartida hisobga olmaslik mumkin bo'lgan, massaga ega jism <b>moddiy nuqta</b> (massali nuqta) deyiladi. Har qanday qattiq jismning ilgarilanma harakatini uning bitta nuqtasi (masalan, massa markazi) harakatiga keltirish mumkin.
+        O'lchamlari va shaklini berilgan masala shartida hisobga olmaslik mumkin bo'lgan, massaga ega jism <b>moddiy nuqta</b> deyiladi. Har qanday qattiq jismning ilgarilanma harakatini uning bitta nuqtasi (massa markazi) harakatiga keltirish mumkin.
       </div>
 
       <div class="ac-rule">
@@ -47,14 +47,13 @@ window.CURRENT_TOPIC = {
       </div>
 
       <div class="ac-proof">
-        <b>1. Harakatni berishning vektor va koordinata usullari hamda trayektoriya tenglamasini keltirib chiqarish:</b><br>
-        Moddiy nuqtaning $t$ vaqt momentidagi vaziyati sanoq boshi $O$ dan o'tkazilgan radius-vektor $\vec{r}(t)$ bilan bir qiymatli aniqlanadi:
+        <b>1. Harakatni berish usullari va trayektoriya tenglamasini keltirib chiqarish:</b><br>
+        Moddiy nuqtaning $t$ vaqt momentidagi vaziyati sanoq boshi $O$ dan o'tkazilgan radius-vektor $\vec{r}(t)$ bilan aniqlanadi:
         $$\vec{r}(t) = x(t)\vec{i} + y(t)\vec{j} + z(t)\vec{k}$$
-        bu yerda $\vec{i}, \vec{j}, \vec{k}$ — koordinata o'qlarining birlik ortlari. Skalyar ko'rinishda harakat qonuni uchta tenglama bilan beriladi:
+        Skalyar ko'rinishda harakat qonuni uchta tenglama bilan beriladi:
         $$x = x(t), \qquad y = y(t), \qquad z = z(t)$$
-        <b>Trayektoriya tenglamasini keltirib chiqarish:</b> Yuqoridagi parametrik tenglamalar sistemasidan $t$ parametrni yo'qotsak, fazodagi egri chiziq — trayektoriya tenglamasi hosil bo'ladi. Masalan, tekislikda moddiy nuqta $x = v_0 t$ va $y = h - \frac{g t^2}{2}$ qonun bo'yicha harakatlansa, birinchi tenglamadan $t = \frac{x}{v_0}$ ni topib, ikkinchisiga qo'yamiz:
+        <b>Trayektoriya tenglamasini keltirib chiqarish:</b> Parametrik tenglamalardan $t$ vaqtni yo'qotsak, trayektoriya tenglamasi hosil bo'ladi. Masalan, $x = v_0 t$ va $y = h - \frac{g t^2}{2}$ harakatda birinchi tenglamadan $t = \frac{x}{v_0}$ ni topib, ikkinchisiga qo'yamiz:
         $$y(x) = h - \frac{g}{2}\left(\frac{x}{v_0}\right)^2 = h - \frac{g}{2v_0^2}x^2$$
-        Bu tenglama uchi $(0; h)$ nuqtada bo'lgan parabola tenglamasidir.
       </div>
     </div>
     <div class="ac-sec">
@@ -62,14 +61,14 @@ window.CURRENT_TOPIC = {
 
       <div class="ac-rule">
         <span class="ac-tag ac-tag-def">Ta'rif 2.1 — Trayektoriya, yo'l va ko'chish</span><br>
-        1) <b>Trayektoriya</b> — moddiy nuqtaning fazoda qoldirgan uzluksiz izi (egri chizig'i).<br>
-        2) <b>Bosib o'tilgan yo'l ($l$)</b> — trayektoriyaning $\Delta t$ vaqt ichida o'tilgan qismining uzunligi ($l \ge 0$, skalyar kattalik).<br>
-        3) <b>Ko'chish vektori ($\vec{s}$)</b> — trayektoriyaning boshlang'ich nuqtasidan oxirgi nuqtasiga yo'nalgan yo'naltirilgan kesma.
+        1) <b>Trayektoriya</b> — moddiy nuqtaning fazoda qoldirgan uzluksiz izi.<br>
+        2) <b>Bosib o'tilgan yo'l ($l$)</b> — trayektoriyaning $\Delta t$ vaqt ichida o'tilgan qismining uzunligi ($l \ge 0$, skalyar).<br>
+        3) <b>Ko'chish vektori ($\vec{s}$)</b> — boshlang'ich nuqtadan oxirgi nuqtaga yo'nalgan kesma.
       </div>
 
       <div class="ac-proof">
         <b>1. 3D va 2D ko'chish moduli hamda yo'nalish burchagini keltirib chiqarish:</b><br>
-        $t_1$ va $t_2$ vaqt momentlarida nuqtaning radius-vektorlari $\vec{r}_1(x_1, y_1, z_1)$ va $\vec{r}_2(x_2, y_2, z_2)$ bo'lsin. Ko'chish vektori:
+        $t_1$ va $t_2$ momentlarda nuqtaning radius-vektorlari $\vec{r}_1(x_1, y_1, z_1)$ va $\vec{r}_2(x_2, y_2, z_2)$ bo'lsin:
         $$\vec{s} = \Delta\vec{r} = \vec{r}_2 - \vec{r}_1 = (x_2 - x_1)\vec{i} + (y_2 - y_1)\vec{j} + (z_2 - z_1)\vec{k} = s_x\vec{i} + s_y\vec{j} + s_z\vec{k}$$
         3D fazoda Pifagor teoremasini ikki marta qo'llab modulni olamiz:
         $$s = |\vec{s}| = \sqrt{s_x^2 + s_y^2 + s_z^2} = \sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2 + (z_2 - z_1)^2}$$
@@ -83,9 +82,9 @@ window.CURRENT_TOPIC = {
       </div>
 
       <div class="ac-proof">
-        <b>Isbot:</b> Egri trayektoriyani $n$ ta cheksiz kichik $\Delta\vec{r}_i$ elementar ko'chishlarga ajratamiz ($n \to \infty$ da yoy uzunligi vatar uzunligiga intiladi: $\Delta l_i = |\Delta\vec{r}_i|$). U holda:
-        $$l = \lim_{n \to \infty} \sum_{i=1}^{n} \Delta l_i = \sum_{i=1}^{n} |\Delta\vec{r}_i|, \qquad \vec{s} = \sum_{i=1}^{n} \Delta\vec{r}_i$$
-        Vektorlar uchun uchburchak tengsizligiga ko'ra $|\sum \Delta\vec{r}_i| \le \sum |\Delta\vec{r}_i|$, bundan $s \le l$ kelib chiqadi. Tenglik ($l = s$) faqat barcha $\Delta\vec{r}_i$ vektorlar bir xil yo'nalishga ega bo'lganda (yo'nalishini o'zgartirmaydigan to'g'ri chiziqli harakatda) bajariladi.
+        <b>Isbot:</b> Egri trayektoriyani $n$ ta cheksiz kichik $\Delta\vec{r}_i$ elementar ko'chishlarga ajratamiz ($n \to \infty$ da $\Delta l_i = |\Delta\vec{r}_i|$). U holda:
+        $$l = \sum_{i=1}^{n} \Delta l_i = \sum_{i=1}^{n} |\Delta\vec{r}_i|, \qquad \vec{s} = \sum_{i=1}^{n} \Delta\vec{r}_i$$
+        Vektorlar uchun uchburchak tengsizligiga ko'ra $|\sum \Delta\vec{r}_i| \le \sum |\Delta\vec{r}_i|$, bundan $s \le l$ kelib chiqadi. Tenglik ($l = s$) faqat yo'nalishi o'zgarmaydigan to'g'ri chiziqli harakatda bajariladi.
       </div>
 
       <div class="ac-model">
@@ -122,7 +121,7 @@ window.CURRENT_TOPIC = {
         <b>1. Koordinata, tezlik va tezlanish almashtirishlarini keltirib chiqarish:</b><br>
         $t = 0$ momentda $K$ va $K'$ sistemalarning koordinata boshlari ustma-ust tushsin ($O \equiv O'$). $t$ vaqt o'tgach, $O'$ nuqtaning $K$ sistemadagi radius-vektori $\vec{r}_{O'} = \vec{v}_0 t$ bo'ladi. Vektorlarni qo'shish uchburchak qoidasidan:
         $$\vec{r} = \vec{r}' + \vec{v}_0 t \quad \Rightarrow \quad x = x' + v_{0x}t, \quad y = y' + v_{0y}t, \quad z = z' + v_{0z}t$$
-        Tenglikning ikkala tomonidan $t$ bo'yicha hosila olamiz (yoki $\Delta\vec{r} = \Delta\vec{r}' + \vec{v}_0\Delta t$ ni $\Delta t$ ga bo'lamiz):
+        Tenglikning ikkala tomonidan $t$ bo'yicha hosila olamiz:
         $$\vec{v} = \frac{d\vec{r}}{dt} = \frac{d\vec{r}'}{dt} + \vec{v}_0 \quad \Rightarrow \quad \vec{v} = \vec{v}' + \vec{v}_0, \qquad \vec{v}' = \vec{v} - \vec{v}_0$$
         <b>Tezlanishning invariantligini isbotlash:</b> Tezlik tengligidan yana bir marta vaqt bo'yicha hosila olamiz ($\vec{v}_0 = \text{const} \Rightarrow \frac{d\vec{v}_0}{dt} = 0$):
         $$\vec{a} = \frac{d\vec{v}}{dt} = \frac{d\vec{v}'}{dt} + \frac{d\vec{v}_0}{dt} = \vec{a}' + 0 \quad \Rightarrow \quad \vec{a} = \vec{a}'$$
@@ -161,27 +160,36 @@ window.CURRENT_TOPIC = {
       </div>
 
       <div class="ac-model">
-        <div class="ac-mtitle">Model 3. 2D Tekislikda tezlik vektorlarini $\varphi$ burchak ostida qo'shish (Daryo va qayiq)</div>
-        <canvas id="riverCanvas" class="ac-cnv" width="600" height="220"></canvas>
+        <div class="ac-mtitle">Model 3. Daryoni kechib o'tish: 2D tezlik vektorlarini qo'shish (d = 100 m)</div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; font-size:0.82rem; margin-bottom:6px;">
+          <span style="color:#38bdf8;">■ $\vec{v}_1$ — oqim tezligi</span>
+          <span style="color:#10b981;">■ $\vec{v}_2$ — qayiq tezligi (suvga nisbatan)</span>
+          <span style="color:#f59e0b;">■ $\vec{v} = \vec{v}_1 + \vec{v}_2$ — natijaviy tezlik</span>
+        </div>
+        <div style="display:flex; gap:6px; margin-bottom:6px;">
+          <button class="ac-btn ac-btn-p" id="rivStartBtn">▶ Qayta suzish</button>
+          <button class="ac-btn" id="rivPerpBtn">Eng qisqa yo'l ($\theta = 90^\circ$)</button>
+        </div>
+        <canvas id="riverCanvas" class="ac-cnv" width="600" height="250"></canvas>
         <div style="margin:6px 0;">
           <label style="display:flex; justify-content:space-between; font-size:0.87rem;">
-            <span>Oqim tezligi ($v_1$, $OX$ bo'ylab):</span> <b id="rv1Val">3.0 m/s</b>
+            <span>Oqim tezligi ($v_1$):</span> <b id="rv1Val">3.0 m/s</b>
           </label>
-          <input type="range" id="rv1Slider" min="0" max="8" step="0.5" value="3" style="width:100%;">
+          <input type="range" id="rv1Slider" min="0" max="6" step="0.5" value="3" style="width:100%;">
         </div>
         <div style="margin:6px 0;">
           <label style="display:flex; justify-content:space-between; font-size:0.87rem;">
-            <span>Qayiqning suvga nisbatan tezligi ($v_2$):</span> <b id="rv2Val">4.0 m/s</b>
+            <span>Qayiq tezligi ($v_2$):</span> <b id="rv2Val">5.0 m/s</b>
           </label>
-          <input type="range" id="rv2Slider" min="1" max="10" step="0.5" value="4" style="width:100%;">
+          <input type="range" id="rv2Slider" min="2" max="8" step="0.5" value="5" style="width:100%;">
         </div>
         <div style="margin:6px 0;">
           <label style="display:flex; justify-content:space-between; font-size:0.87rem;">
-            <span>Yo'nalish burchagi ($\varphi$):</span> <b id="rAngVal">90°</b>
+            <span>Qayiq yo'nalishi burchagi ($\varphi$, oqimga nisbatan):</span> <b id="rAngVal">90°</b>
           </label>
-          <input type="range" id="rAngSlider" min="0" max="180" step="5" value="90" style="width:100%;">
+          <input type="range" id="rAngSlider" min="20" max="160" step="1" value="90" style="width:100%;">
         </div>
-        <div id="riverInfo" class="ac-stat"></div>
+        <div class="ac-grid" id="riverInfo"></div>
       </div>
     </div>
     <div class="ac-sec">
@@ -511,7 +519,7 @@ window.CURRENT_TOPIC = {
       requestAnimationFrame(loopRel);
     }
     loopRel();
-    // MODEL 3: 2D Tekislikda tezlik vektorlarini burchak ostida qo'shish
+    // MODEL 3: Daryoni kechib o'tish (2D vektorlarni qo'shish)
     const rivCnv = root.querySelector("#riverCanvas");
     const rivCtx = rivCnv.getContext("2d");
     const rv1S = root.querySelector("#rv1Slider");
@@ -521,7 +529,28 @@ window.CURRENT_TOPIC = {
     const rv2Val = root.querySelector("#rv2Val");
     const rAngVal = root.querySelector("#rAngVal");
     const riverInfo = root.querySelector("#riverInfo");
+
     let waveOff = 0;
+    let boatX = 180, boatY = 212;
+    let boatTrail = [];
+    const RIVER_TOP = 36, RIVER_BOT = 214, START_X = 180, RIVER_W_M = 100;
+
+    function resetBoat() {
+      boatX = START_X;
+      boatY = RIVER_BOT;
+      boatTrail = [{ x: boatX, y: boatY }];
+    }
+    resetBoat();
+
+    root.querySelector("#rivStartBtn").addEventListener("click", resetBoat);
+    root.querySelector("#rivPerpBtn").addEventListener("click", () => {
+      const v1 = Number(rv1S.value), v2 = Number(rv2S.value);
+      if (v1 < v2) {
+        const deg = Math.round(Math.acos(-v1 / v2) * 180 / Math.PI);
+        rAngS.value = deg;
+        resetBoat();
+      }
+    });
 
     function drawArrow2D(ctx, x1, y1, x2, y2, color, label) {
       if (Math.hypot(x2 - x1, y2 - y1) < 3) return;
@@ -534,11 +563,11 @@ window.CURRENT_TOPIC = {
       ctx.fill();
       if (label) {
         ctx.font = "bold 12px sans-serif";
-        ctx.fillText(label, (x1 + x2) / 2 + 6, (y1 + y2) / 2 - 6);
+        ctx.fillText(label, x2 + 6, y2 - 4);
       }
     }
 
-    function updateRiver() {
+    function getRiverData() {
       const v1 = Number(rv1S.value);
       const v2 = Number(rv2S.value);
       const phiDeg = Number(rAngS.value);
@@ -552,57 +581,85 @@ window.CURRENT_TOPIC = {
       const vy = v2 * Math.sin(phi);
       const vRes = Math.hypot(vx, vy);
       const theta = Math.atan2(vy, vx) * 180 / Math.PI;
+      const tCross = vy > 0.05 ? (RIVER_W_M / vy) : Infinity;
+      const drift = isFinite(tCross) ? (vx * tCross) : 0;
 
-      riverInfo.innerHTML = `Proyeksiyalar: <b>v<sub>x</sub> = ${vx.toFixed(2)} m/s</b>, <b>v<sub>y</sub> = ${vy.toFixed(2)} m/s</b> &nbsp;|&nbsp; Natijaviy tezlik: <b>v = ${vRes.toFixed(2)} m/s</b> (OX dan <b>θ = ${theta.toFixed(1)}°</b>)`;
+      riverInfo.innerHTML = `
+        <div class="ac-stat">Natijaviy tezlik: <b>v = ${vRes.toFixed(2)} m/s</b> (θ = ${theta.toFixed(1)}°)</div>
+        <div class="ac-stat">Proyeksiyalar: <b>vₓ = ${vx.toFixed(2)}, vᵧ = ${vy.toFixed(2)} m/s</b></div>
+        <div class="ac-stat">Kechib o'tish vaqti: <b>t = ${isFinite(tCross) ? tCross.toFixed(1) + " s" : "∞"}</b></div>
+        <div class="ac-stat">Oqim bo'ylab surilish: <b>Δx = ${drift.toFixed(1)} m</b></div>
+      `;
       return { v1, v2, phi, vx, vy };
     }
 
-    rv1S.addEventListener("input", updateRiver);
-    rv2S.addEventListener("input", updateRiver);
-    rAngS.addEventListener("input", updateRiver);
+    rv1S.addEventListener("input", resetBoat);
+    rv2S.addEventListener("input", resetBoat);
+    rAngS.addEventListener("input", resetBoat);
 
     function loopRiver() {
       if (!document.body.contains(rivCnv)) return;
-      const { v1, v2, phi, vx, vy } = updateRiver();
+      const { v1, v2, phi, vx, vy } = getRiverData();
       const w = rivCnv.width, h = rivCnv.height;
       rivCtx.clearRect(0, 0, w, h);
 
-      rivCtx.fillStyle = "rgba(16,185,129,0.18)";
-      rivCtx.fillRect(0, 0, w, 26);
-      rivCtx.fillRect(0, h - 26, w, 26);
-      rivCtx.fillStyle = "rgba(56,189,248,0.08)";
-      rivCtx.fillRect(0, 26, w, h - 52);
+      rivCtx.fillStyle = "rgba(16,185,129,0.22)";
+      rivCtx.fillRect(0, 0, w, RIVER_TOP);
+      rivCtx.fillRect(0, RIVER_BOT, w, h - RIVER_BOT);
+      rivCtx.fillStyle = "#94a3b8"; rivCtx.font = "11px sans-serif";
+      rivCtx.fillText("Narigi qirg'oq (d = 100 m)", 12, 22);
+      rivCtx.fillText("Boshlang'ich qirg'oq", 12, h - 12);
 
-      waveOff = (waveOff + v1 * 0.45) % 60;
-      rivCtx.strokeStyle = "rgba(56,189,248,0.22)";
-      rivCtx.lineWidth = 1.4;
-      for (let y = 52; y < h - 35; y += 34) {
+      rivCtx.fillStyle = "rgba(56,189,248,0.07)";
+      rivCtx.fillRect(0, RIVER_TOP, w, RIVER_BOT - RIVER_TOP);
+      waveOff = (waveOff + v1 * 0.5) % 60;
+      rivCtx.strokeStyle = "rgba(56,189,248,0.22)"; rivCtx.lineWidth = 1.3;
+      for (let y = RIVER_TOP + 24; y < RIVER_BOT - 12; y += 28) {
         for (let x = -60 + waveOff; x < w; x += 60) {
-          rivCtx.beginPath(); rivCtx.moveTo(x, y); rivCtx.lineTo(x + 28, y); rivCtx.stroke();
+          rivCtx.beginPath(); rivCtx.moveTo(x, y); rivCtx.lineTo(x + 26, y); rivCtx.stroke();
         }
       }
 
-      const ox = 240, oy = h - 42;
-      const scale = 14;
-      const v1x = ox + v1 * scale, v1y = oy;
-      const v2x = ox + v2 * Math.cos(phi) * scale, v2y = oy - v2 * Math.sin(phi) * scale;
-      const vrx = ox + vx * scale, vry = oy - vy * scale;
-
       rivCtx.setLineDash([4, 4]);
       rivCtx.strokeStyle = "rgba(148,163,184,0.45)";
-      rivCtx.lineWidth = 1.3;
+      rivCtx.beginPath(); rivCtx.moveTo(START_X, RIVER_BOT); rivCtx.lineTo(START_X, RIVER_TOP); rivCtx.stroke();
+      rivCtx.setLineDash([]);
+      rivCtx.fillStyle = "#94a3b8"; rivCtx.fillText("A", START_X - 14, RIVER_BOT + 14);
+
+      if (boatY > RIVER_TOP && boatX > 10 && boatX < w - 10) {
+        boatX += vx * 0.38;
+        boatY -= vy * 0.38;
+        if (boatY < RIVER_TOP) boatY = RIVER_TOP;
+        boatTrail.push({ x: boatX, y: boatY });
+      }
+
+      if (boatTrail.length > 1) {
+        rivCtx.strokeStyle = "rgba(245,158,11,0.75)"; rivCtx.lineWidth = 2.2;
+        rivCtx.beginPath();
+        rivCtx.moveTo(boatTrail[0].x, boatTrail[0].y);
+        for (let i = 1; i < boatTrail.length; i++) rivCtx.lineTo(boatTrail[i].x, boatTrail[i].y);
+        rivCtx.stroke();
+      }
+
+      const sc = 11;
+      const v1x = boatX + v1 * sc, v1y = boatY;
+      const v2x = boatX + v2 * Math.cos(phi) * sc, v2y = boatY - v2 * Math.sin(phi) * sc;
+      const vrx = boatX + vx * sc, vry = boatY - vy * sc;
+
+      rivCtx.setLineDash([3, 3]);
+      rivCtx.strokeStyle = "rgba(148,163,184,0.4)";
       rivCtx.beginPath();
       rivCtx.moveTo(v1x, v1y); rivCtx.lineTo(vrx, vry);
       rivCtx.moveTo(v2x, v2y); rivCtx.lineTo(vrx, vry);
       rivCtx.stroke();
       rivCtx.setLineDash([]);
 
-      drawArrow2D(rivCtx, ox, oy, v1x, v1y, "#38bdf8", "v₁");
-      drawArrow2D(rivCtx, ox, oy, v2x, v2y, "#10b981", "v₂");
-      drawArrow2D(rivCtx, ox, oy, vrx, vry, "#f59e0b", "v");
+      drawArrow2D(rivCtx, boatX, boatY, v1x, v1y, "#38bdf8", "v₁");
+      drawArrow2D(rivCtx, boatX, boatY, v2x, v2y, "#10b981", "v₂");
+      drawArrow2D(rivCtx, boatX, boatY, vrx, vry, "#f59e0b", "v");
 
       rivCtx.fillStyle = "#ffffff";
-      rivCtx.beginPath(); rivCtx.arc(ox, oy, 5.5, 0, Math.PI * 2); rivCtx.fill();
+      rivCtx.beginPath(); rivCtx.arc(boatX, boatY, 5.5, 0, Math.PI * 2); rivCtx.fill();
 
       requestAnimationFrame(loopRiver);
     }
