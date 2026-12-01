@@ -54,7 +54,6 @@ document.addEventListener("DOMContentLoaded", () => {
       themeDropdown.classList.add("hidden");
     }
   });
-
   function renderHomeSections() {
     sectionsGrid.innerHTML = SITE_DATA.sections.map(sec => `
       <div class="section-card" data-sec-id="${sec.id}">
@@ -367,28 +366,6 @@ document.addEventListener("DOMContentLoaded", () => {
           renderNode(chosen.item);
         });
       });
-    }
-  });
-
-  const aboutModal = document.getElementById("aboutModal");
-  const aboutContent = document.getElementById("aboutContent");
-
-  aboutContent.innerHTML = `
-    <h4 style="margin-bottom: 10px; color: var(--accent);">${SITE_DATA.about.title}</h4>
-    ${SITE_DATA.about.paragraphs.map(p => `<p>${p}</p>`).join("")}
-  `;
-
-  document.getElementById("aboutBtn").addEventListener("click", () => {
-    aboutModal.classList.remove("hidden");
-  });
-
-  document.getElementById("aboutCloseBtn").addEventListener("click", () => {
-    aboutModal.classList.add("hidden");
-  });
-
-  aboutModal.addEventListener("click", (e) => {
-    if (e.target === aboutModal) {
-      aboutModal.classList.add("hidden");
     }
   });
 
