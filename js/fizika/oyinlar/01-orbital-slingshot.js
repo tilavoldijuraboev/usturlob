@@ -188,14 +188,24 @@ window.CURRENT_TOPIC = {
       Object.entries(bodyBtns).forEach(([k, btn]) => btn.classList.toggle('active', k === st.selectedType));
     }
 
-    function applyBodyType(typeKey) {
+       function applyBodyType(typeKey) {
       st.selectedType = typeKey;
       syncBodyButtons();
       if (st.bodies.length > 0) {
         const spec = BODY_TYPES[typeKey];
-        Object.assign(st.bodies, spec);
+        const target = st.bodies[0];
+        target.type = typeKey;
+        target.label = spec.label;
+        target.r = spec.r;
+        target.mass = spec.mass;
+        target.color = spec.color;
+        target.glow = spec.glow;
+        target.ring = Boolean(spec.ring);
+        target.isSun = Boolean(spec.isSun);
+        target.blackHole = Boolean(spec.blackHole);
       }
     }
+
 
     function loadLevel(idx) {
       st.lvlIdx = (idx + LEVELS.length) % LEVELS.length;
@@ -207,7 +217,7 @@ window.CURRENT_TOPIC = {
         const spec = BODY_TYPES[b.type];
         return { ...b, ...spec, curX: b.x, curY: b.y };
       });
-      st.selectedType = lv.bodies.type;
+      st.selectedType = lv.bodies[0].type;
       syncBodyButtons();
       st.stars = lv.stars.map(s => ({ ...s, collected: false }));
       st.trail = []; st.particles = [];
