@@ -558,6 +558,23 @@ body {
 .data-table tr:nth-child(even) td {
   background-color: rgba(148, 163, 184, 0.05);
 }
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.detail-card, .detail-card-body, .ac-sec, .ac-proof, .ac-rule, .ac-thm, .ac-model {
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+.detail-card-body div[style*="text-align:center"] {
+  max-width: 100%;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
 
 .copy-val {
   cursor: pointer;
