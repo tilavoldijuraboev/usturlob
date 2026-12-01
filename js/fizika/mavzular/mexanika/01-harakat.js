@@ -1,6 +1,6 @@
 window.CURRENT_TOPIC = {
   headerTitle: "1.1. Mexanik harakat, sanoq sistemasi va harakatning nisbiyligi",
-  content: `
+  content: String.raw`
     <style>
       .ac-sec { background: rgba(128,128,128,0.06); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; line-height: 1.65; }
       .ac-h { color: var(--accent); font-weight: 800; font-size: 1.1rem; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 2px solid var(--accent); }
@@ -253,7 +253,6 @@ window.CURRENT_TOPIC = {
     </div>
   `,
   onRender(root) {
-    // Yechim tugmalari
     root.querySelectorAll("[data-sol]").forEach(btn => {
       btn.addEventListener("click", () => {
         const box = root.querySelector("#" + btn.getAttribute("data-sol"));
@@ -273,11 +272,10 @@ window.CURRENT_TOPIC = {
 
     function getPos(e) {
       const rect = pCnv.getBoundingClientRect();
-      const cx = e.touches ? e.touches[0].clientX : e.clientX;
-      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      const touch = e.touches ? e.touches[0] : e;
       return {
-        x: (cx - rect.left) * (pCnv.width / rect.width),
-        y: (cy - rect.top) * (pCnv.height / rect.height)
+        x: (touch.clientX - rect.left) * (pCnv.width / rect.width),
+        y: (touch.clientY - rect.top) * (pCnv.height / rect.height)
       };
     }
 
@@ -331,7 +329,7 @@ window.CURRENT_TOPIC = {
 
       if (pts.length >= 2) {
         const p0 = pts[0], pn = pts[pts.length - 1];
-        pCtx.setLineDash([4, 4]);
+        pCtx.setLineDash([5, 5]);
         pCtx.strokeStyle = "rgba(245,158,11,0.55)";
         pCtx.lineWidth = 1.5;
         pCtx.beginPath(); pCtx.moveTo(p0.x, p0.y); pCtx.lineTo(pn.x, p0.y); pCtx.lineTo(pn.x, pn.y); pCtx.stroke();
@@ -476,7 +474,6 @@ window.CURRENT_TOPIC = {
         xTrain = (xTrain - vp * dt * 14 + w) % w;
       }
 
-      // Rels va shpallar (K sistema)
       rCtx.strokeStyle = "#64748b"; rCtx.lineWidth = 2.5;
       rCtx.beginPath(); rCtx.moveTo(0, 142); rCtx.lineTo(w, 142); rCtx.stroke();
       for (let i = -1; i < 16; i++) {
@@ -485,20 +482,17 @@ window.CURRENT_TOPIC = {
         rCtx.fillRect(sx, 142, 18, 5);
       }
 
-      // K sistema koordinata burchagi
       const kx = ((xGround + 40) % w + w) % w;
       rCtx.strokeStyle = "#10b981"; rCtx.lineWidth = 1.5;
       rCtx.beginPath(); rCtx.moveTo(kx, 142); rCtx.lineTo(kx, 105); rCtx.moveTo(kx, 142); rCtx.lineTo(kx + 45, 142); rCtx.stroke();
       rCtx.fillStyle = "#10b981"; rCtx.font = "bold 11px sans-serif";
       rCtx.fillText("O (K)", kx - 12, 162);
 
-      // K' vagon
       const tx = obs === "train" ? 190 : xTrain;
       rCtx.fillStyle = "rgba(56,189,248,0.14)";
       rCtx.strokeStyle = "#38bdf8"; rCtx.lineWidth = 2.2;
       rCtx.beginPath(); rCtx.roundRect(tx, 58, 220, 72, 8); rCtx.fill(); rCtx.stroke();
 
-      // Vagon oynalari va g'ildiraklari
       rCtx.fillStyle = "rgba(56,189,248,0.22)";
       for (let j = 0; j < 3; j++) rCtx.fillRect(tx + 22 + j * 64, 70, 46, 26);
       rCtx.fillStyle = "#94a3b8";
@@ -508,7 +502,6 @@ window.CURRENT_TOPIC = {
       const relTrainV = obs === "earth" ? v0 : (obs === "train" ? 0 : -vp);
       drawVec(rCtx, tx + 110, 38, relTrainV * 3.2, "#38bdf8", "v₀");
 
-      // Moddiy nuqta (yo'lovchi)
       const px = tx + 15 + xPass;
       rCtx.fillStyle = "#f59e0b";
       rCtx.beginPath(); rCtx.arc(px, 112, 7, 0, Math.PI * 2); rCtx.fill();
@@ -574,14 +567,12 @@ window.CURRENT_TOPIC = {
       const w = rivCnv.width, h = rivCnv.height;
       rivCtx.clearRect(0, 0, w, h);
 
-      // Qirg'oqlar va suv
       rivCtx.fillStyle = "rgba(16,185,129,0.18)";
       rivCtx.fillRect(0, 0, w, 26);
       rivCtx.fillRect(0, h - 26, w, 26);
       rivCtx.fillStyle = "rgba(56,189,248,0.08)";
       rivCtx.fillRect(0, 26, w, h - 52);
 
-      // Oqim chiziqlari
       waveOff = (waveOff + v1 * 0.45) % 60;
       rivCtx.strokeStyle = "rgba(56,189,248,0.22)";
       rivCtx.lineWidth = 1.4;
@@ -591,14 +582,12 @@ window.CURRENT_TOPIC = {
         }
       }
 
-      // Koordinata boshi (Qayiq)
       const ox = 240, oy = h - 42;
       const scale = 14;
       const v1x = ox + v1 * scale, v1y = oy;
       const v2x = ox + v2 * Math.cos(phi) * scale, v2y = oy - v2 * Math.sin(phi) * scale;
       const vrx = ox + vx * scale, vry = oy - vy * scale;
 
-      // Parallelogramm punktir chiziqlari
       rivCtx.setLineDash([4, 4]);
       rivCtx.strokeStyle = "rgba(148,163,184,0.45)";
       rivCtx.lineWidth = 1.3;
@@ -608,7 +597,6 @@ window.CURRENT_TOPIC = {
       rivCtx.stroke();
       rivCtx.setLineDash([]);
 
-      // Vektorlar: v1 (oqim), v2 (qayiq), v (natijaviy)
       drawArrow2D(rivCtx, ox, oy, v1x, v1y, "#38bdf8", "v₁");
       drawArrow2D(rivCtx, ox, oy, v2x, v2y, "#10b981", "v₂");
       drawArrow2D(rivCtx, ox, oy, vrx, vry, "#f59e0b", "v");
