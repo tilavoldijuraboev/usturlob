@@ -1,422 +1,403 @@
 window.CURRENT_TOPIC = {
-  headerTitle: "Laboratoriya ishi №1 • Yig'uvchi va sochuvchi linzalar",
+  headerTitle: "1-ish • Yig'uvchi va sochuvchi linzalar",
   content: String.raw`
     <style>
-      .lb-sec { background: rgba(128,128,128,0.06); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; line-height: 1.65; max-width: 100%; box-sizing: border-box; }
-      .lb-h { color: var(--accent); font-weight: 800; font-size: 1.08rem; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 2px solid var(--accent); }
-      .lb-rule { background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.35); border-left: 4px solid #38bdf8; border-radius: 8px; padding: 10px 14px; margin: 10px 0; }
-      .lb-proof { background: rgba(128,128,128,0.05); border-left: 3px solid var(--accent); padding: 10px 14px; margin: 8px 0 12px 0; font-size: 0.95rem; overflow-x: auto; }
-      .lb-tag { display: inline-block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; padding: 2px 7px; border-radius: 4px; margin-bottom: 4px; background: rgba(56,189,248,0.2); color: #38bdf8; }
-      .lb-cnv { width: 100%; display: block; border-radius: 10px; background: #090d16; border: 1px solid var(--border); margin: 10px 0; touch-action: none; }
-      .lb-btn { background: rgba(128,128,128,0.16); color: inherit; border: 1px solid var(--border); padding: 7px 12px; border-radius: 7px; cursor: pointer; font-weight: 600; font-size: 0.87rem; transition: 0.15s; }
-      .lb-btn:hover { border-color: var(--accent); }
-      .lb-btn.active, .lb-btn-p { background: var(--accent); color: #fff; border-color: var(--accent); }
-      .lb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; margin-top: 8px; }
-      .lb-stat { background: rgba(128,128,128,0.1); padding: 8px 10px; border-radius: 7px; font-size: 0.88rem; }
-      .lb-tbl-wrap { overflow-x: auto; margin-top: 10px; }
-      .lb-tbl { width: 100%; border-collapse: collapse; font-size: 0.86rem; text-align: center; }
-      .lb-tbl th, .lb-tbl td { border: 1px solid var(--border); padding: 7px 6px; }
-      .lb-tbl th { background: rgba(128,128,128,0.12); color: var(--accent); }
-      .lb-qcard { border: 1px solid var(--border); border-radius: 9px; padding: 12px; margin-bottom: 12px; background: rgba(128,128,128,0.04); }
-      .lb-opt { display: block; width: 100%; text-align: left; margin: 6px 0; padding: 9px 12px; border-radius: 7px; border: 1px solid var(--border); background: rgba(128,128,128,0.07); color: inherit; cursor: pointer; font-size: 0.92rem; }
-      .lb-opt.ok { background: rgba(16,185,129,0.22); border-color: #10b981; font-weight: 600; }
-      .lb-opt.no { background: rgba(239,68,68,0.22); border-color: #ef4444; }
-      .lb-qexp { display: none; margin-top: 8px; padding: 8px 10px; border-radius: 6px; font-size: 0.89rem; }
-      .lb-qexp.show { display: block; }
+      .elab-wrap { display: grid; grid-template-columns: 1fr 270px; gap: 12px; align-items: start; }
+      @media (max-width: 820px) { .elab-wrap { grid-template-columns: 1fr; } }
+      .elab-stage { background: #090d16; border: 1px solid var(--border); border-radius: 10px; padding: 8px; }
+      .elab-cnv { width: 100%; height: auto; display: block; border-radius: 6px; cursor: grab; touch-action: none; }
+      .elab-side { background: rgba(128,128,128,0.06); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+      .elab-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+      .elab-btn { background: rgba(128,128,128,0.14); color: inherit; border: 1px solid var(--border); padding: 7px; border-radius: 7px; cursor: pointer; font-weight: 600; font-size: 0.84rem; }
+      .elab-btn.active, .elab-btn-p { background: var(--accent); color: #fff; border-color: var(--accent); }
+      .elab-ctrl { display: flex; flex-direction: column; gap: 3px; font-size: 0.84rem; }
+      .elab-ctrl-top { display: flex; justify-content: space-between; }
+      .elab-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+      .elab-m { background: rgba(128,128,128,0.09); border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px; font-size: 0.82rem; }
+      .elab-m b { color: var(--accent); font-size: 0.92rem; }
     </style>
-
-    <div class="lb-sec">
-      <div class="lb-h">§ 1. Ishning maqsadi va nazariy asos (formulalarni keltirib chiqarish)</div>
-      <p><b>Ishning maqsadi:</b> Yig'uvchi va sochuvchi yupqa linzalarda tasvir hosil bo'lish qonuniyatlarini geometrik yasash va eksperimental o'lchash orqali o'rganish, linzaning fokus masofasi ($F$) va optik kuchini ($D$) aniqlash.</p>
-
-      <div class="lb-rule">
-        <span class="lb-tag">Asosiy tushunchalar va xarakteristik nurlar</span><br>
-        1) <b>Yupqa linza</b> — qalinligi sferik sirtlarining egrilik radiuslariga nisbatan juda kichik bo'lgan shaffof jism.<br>
-        2) <b>Optik markaz ($O$)</b> — linza markazidan o'tuvchi va yo'nalishini o'zgartirmaydigan nurlar kesishadigan nuqta.<br>
-        3) <b>Optik kuch ($D$)</b> — fokus masofasiga teskari kattalik: $D = \frac{1}{F}$ (SI birligi: $1\text{ dptr} = 1\text{ m}^{-1}$). Yig'uvchi linza uchun $F > 0, D > 0$; sochuvchi linza uchun $F < 0, D < 0$.
+<div class="lab-wrapper">
+  <div class="lab-grid">
+    <!-- Chap ustun: Optik skameyka va o'lchov natijalari -->
+    <div class="lab-stage-col">
+      <div class="canvas-box">
+        <canvas id="lens-canvas" width="800" height="400"></canvas>
       </div>
-
-      <div class="lb-proof">
-        <b>Yupqa linza formulasini va chiziqli kattalashtirishni keltirib chiqarish:</b><br>
-        Bosh optik o'qqa perpendikulyar joylashgan $AB = h$ buyum linzaning optik markazidan $d$ masofada tursin. Uchta xarakteristik nurdan ikkitasini olamiz:<br>
-        • $B$ nuqtadan bosh optik o'qqa parallel tushgan $BC$ nur singandan so'ng $F$ bosh fokusdan o'tadi;<br>
-        • $B$ nuqtadan optik markaz $O$ orqali o'tgan nur sinmasdan to'g'ri o'tib, birinchi nur bilan $B_1$ nuqtada kesishadi ($A_1B_1 = H$ — haqiqiy tasvir, $OA_1 = f$).<br><br>
-        <b>1) $\triangle ABO \sim \triangle A_1B_1O$ o'xshash uchburchaklardan:</b>
-        $$\frac{A_1B_1}{AB} = \frac{OA_1}{OA} \quad \Rightarrow \quad \Gamma = \frac{H}{h} = \frac{f}{d}$$
-        bu yerda $\Gamma$ — linzaning <b>chiziqli kattalashtirishi</b>.<br><br>
-        <b>2) $\triangle COF \sim \triangle A_1B_1F$ o'xshash uchburchaklardan ($CO = AB = h$ va $A_1F = f - F$):</b>
-        $$\frac{A_1B_1}{CO} = \frac{A_1F}{OF} \quad \Rightarrow \quad \frac{H}{h} = \frac{f - F}{F}$$
-        Ikkala tenglikning o'ng tomonlarini tenglashtiramiz:
-        $$\frac{f}{d} = \frac{f - F}{F} = \frac{f}{F} - 1$$
-        Tenglikning barcha hadlarini $f$ ga bo'lamiz:
-        $$\frac{1}{d} = \frac{1}{F} - \frac{1}{f} \quad \Rightarrow \quad \frac{1}{F} = \frac{1}{d} + \frac{1}{f} = D$$
-        <b>Umumiy ishoralar qoidasi:</b> $\pm \frac{1}{F} = \frac{1}{d} \pm \frac{1}{f}$ (yig'uvchi linzada $+F$, sochuvchi linzada $-F$; haqiqiy tasvirda $+f$, mavhum tasvirda $-f$).
+      <div class="metrics-bar">
+        <div class="metric-item"><span>Tasvir masofasi (f):</span> <strong id="val-f">30.0 sm</strong></div>
+        <div class="metric-item"><span>Kattalashtirish (Γ):</span> <strong id="val-gamma">1.00×</strong></div>
+        <div class="metric-item"><span>Tasvir turi:</span> <strong id="val-type">Haqiqiy, to'nkarilgan</strong></div>
       </div>
     </div>
-    <div class="lb-sec">
-      <div class="lb-h">§ 2. Eksperimental qurilma (Optik skameyka) va o'lchovlar</div>
-
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;" id="lensTypeBtns">
-        <button class="lb-btn active" data-type="conv">Yig'uvchi linza ($F > 0$)</button>
-        <button class="lb-btn" data-type="div">Sochuvchi linza ($F < 0$)</button>
+    <!-- O'ng ustun: Boshqaruv paneli -->
+    <div class="lab-controls-col">
+      <div class="control-group">
+        <label>Linza turi:</label>
+        <div class="btn-group">
+          <button type="button" id="btn-convex" class="mode-btn active">Yig'uvchi (+F)</button>
+          <button type="button" id="btn-concave" class="mode-btn">Sochuvchi (-F)</button>
+        </div>
       </div>
 
-      <canvas id="lensCanvas" class="lb-cnv" width="640" height="280"></canvas>
+      <div class="control-group">
+        <div class="slider-header">
+          <label for="inp-d">Buyum masofasi (d):</label>
+          <span id="lbl-d">30 sm</span>
+        </div>
+        <input type="range" id="inp-d" min="5" max="80" step="1" value="30">
+      </div>
 
-      <div style="margin:6px 0;">
-        <label style="display:flex; justify-content:space-between; font-size:0.88rem;">
-          <span>Buyum masofasi ($d$):</span> <b id="dVal">30 sm</b>
+      <div class="control-group">
+        <div class="slider-header">
+          <label for="inp-f">Fokus masofasi (|F|):</label>
+          <span id="lbl-f">15 sm</span>
+        </div>
+        <input type="range" id="inp-f" min="8" max="35" step="1" value="15">
+      </div>
+
+      <div class="control-group">
+        <div class="slider-header">
+          <label for="inp-h">Buyum balandligi (h):</label>
+          <span id="lbl-h">10 sm</span>
+        </div>
+        <input type="range" id="inp-h" min="2" max="18" step="1" value="10">
+      </div>
+
+      <div class="control-group">
+        <label class="checkbox-row">
+          <input type="checkbox" id="chk-rays" checked> Asosiy nurlarni ko'rsatish
         </label>
-        <input type="range" id="dSlider" min="5" max="55" step="1" value="30" style="width:100%;">
-      </div>
-
-      <div style="margin:6px 0;">
-        <label style="display:flex; justify-content:space-between; font-size:0.88rem;">
-          <span>Fokus masofasi moduli ($|F|$):</span> <b id="fAbsVal">15 sm</b>
+        <label class="checkbox-row">
+          <input type="checkbox" id="chk-grid" checked> Koordinata to'ri (sm)
         </label>
-        <input type="range" id="fSlider" min="8" max="25" step="1" value="15" style="width:100%;">
       </div>
 
-      <div style="margin:6px 0;">
-        <label style="display:flex; justify-content:space-between; font-size:0.88rem;">
-          <span>Buyum balandligi ($h$):</span> <b id="hVal">4.0 sm</b>
-        </label>
-        <input type="range" id="hSlider" min="1" max="6" step="0.5" value="4" style="width:100%;">
+      <div class="control-actions">
+        <button type="button" id="btn-record" class="action-btn primary">Natijani jadvalga yozish</button>
+        <button type="button" id="btn-reset" class="action-btn">Qayta tiklash</button>
       </div>
 
-      <div class="lb-grid" id="lensStats"></div>
-
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-        <button class="lb-btn lb-btn-p" id="recordBtn">+ O'lchovni jadvalga yozish</button>
-        <button class="lb-btn" id="clearTblBtn">Jadvalni tozalash</button>
-      </div>
-
-      <div class="lb-tbl-wrap">
-        <table class="lb-tbl" id="labTable">
+      <div class="record-box">
+        <table class="record-table">
           <thead>
-            <tr>
-              <th>№</th>
-              <th>Linza</th>
-              <th>$d$ (sm)</th>
-              <th>$f$ (sm)</th>
-              <th>$F_{\text{taj}} = \frac{df}{d+f}$ (sm)</th>
-              <th>$D$ (dptr)</th>
-              <th>$\Gamma = \frac{|f|}{d}$</th>
-              <th>Xatolik $\varepsilon$ (%)</th>
-            </tr>
+            <tr><th>Turi</th><th>F</th><th>d</th><th>f</th><th>Γ</th></tr>
           </thead>
-          <tbody id="labTbody">
-            <tr><td colspan="8" style="opacity:0.7;">O'lchov natijalarini kiritish uchun yuqoridagi tugmani bosing</td></tr>
-          </tbody>
+          <tbody id="record-tbody"></tbody>
         </table>
       </div>
     </div>
-
-    <div class="lb-sec">
-      <div class="lb-h">§ 3. Nazorat savollari (Test)</div>
-      <div id="lensQuiz"></div>
-    </div>
-  `,
+  </div>
+</div>
+`,
   onRender(root) {
-    const cnv = root.querySelector("#lensCanvas");
-    const ctx = cnv.getContext("2d");
-    const dS = root.querySelector("#dSlider");
-    const fS = root.querySelector("#fSlider");
-    const hS = root.querySelector("#hSlider");
-    const dVal = root.querySelector("#dVal");
-    const fAbsVal = root.querySelector("#fAbsVal");
-    const hVal = root.querySelector("#hVal");
-    const statsEl = root.querySelector("#lensStats");
-    const tbody = root.querySelector("#labTbody");
+    const canvas = root.querySelector('#lens-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
 
-    let lensType = "conv"; // "conv" (yig'uvchi) yoki "div" (sochuvchi)
-    let records = [];
+    const btnConvex = root.querySelector('#btn-convex');
+    const btnConcave = root.querySelector('#btn-concave');
+    const inpD = root.querySelector('#inp-d');
+    const inpF = root.querySelector('#inp-f');
+    const inpH = root.querySelector('#inp-h');
 
-    root.querySelectorAll("#lensTypeBtns .lb-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        root.querySelectorAll("#lensTypeBtns .lb-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        lensType = btn.getAttribute("data-type");
-        renderOpticalBench();
-      });
-    });
+    const lblD = root.querySelector('#lbl-d');
+    const lblF = root.querySelector('#lbl-f');
+    const lblH = root.querySelector('#lbl-h');
 
-    function drawArrow(x1, y1, x2, y2, color, width = 2.6) {
-      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width;
-      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-      const a = Math.atan2(y2 - y1, x2 - x1);
-      ctx.beginPath(); ctx.moveTo(x2, y2);
-      ctx.lineTo(x2 - 8 * Math.cos(a - 0.35), y2 - 8 * Math.sin(a - 0.35));
-      ctx.lineTo(x2 - 8 * Math.cos(a + 0.35), y2 - 8 * Math.sin(a + 0.35));
-      ctx.fill();
-    }
+    const valF = root.querySelector('#val-f');
+    const valGamma = root.querySelector('#val-gamma');
+    const valType = root.querySelector('#val-type');
 
-    function drawRay(x1, y1, x2, y2, color, dashed = false) {
+    const chkRays = root.querySelector('#chk-rays');
+    const chkGrid = root.querySelector('#chk-grid');
+    const btnRecord = root.querySelector('#btn-record');
+    const btnReset = root.querySelector('#btn-reset');
+    const recordTbody = root.querySelector('#record-tbody');
+
+    const state = {
+      isConvex: true,
+      d: 30,
+      fAbs: 15,
+      h: 10,
+      showRays: true,
+      showGrid: true
+    };
+
+    const SCALE = 4.5; // 1 sm = 4.5 piksel
+    function drawArrow(x1, y1, x2, y2, color, width = 2.5, dashed = false) {
       ctx.save();
-      if (dashed) ctx.setLineDash([5, 4]);
       ctx.strokeStyle = color;
-      ctx.lineWidth = dashed ? 1.4 : 2;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      if (dashed) ctx.setLineDash([5, 5]);
+
       ctx.beginPath();
       ctx.moveTo(x1, y1);
       ctx.lineTo(x2, y2);
       ctx.stroke();
+
+      ctx.setLineDash([]);
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      const headLen = 9;
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
       ctx.restore();
     }
 
-    function getState() {
-      const d = Number(dS.value);
-      const fAbs = Number(fS.value);
-      const h = Number(hS.value);
-      const F = lensType === "conv" ? fAbs : -fAbs;
-      const D = 100 / F; // dptr (sm dan metrga)
-
-      dVal.textContent = d + " sm";
-      fAbsVal.textContent = fAbs + " sm";
-      hVal.textContent = h.toFixed(1) + " sm";
-
-      let f = Infinity, H = Infinity, gamma = Infinity, desc = "";
-      if (Math.abs(d - F) < 0.01) {
-        desc = "Tasvir cheksizlikda (nurlar parallel)";
-      } else {
-        f = (d * F) / (d - F);
-        gamma = Math.abs(f / d);
-        H = -(f / d) * h; // manfiy bo'lsa to'ntarilgan
-        const nature = f > 0 ? "Haqiqiy" : "Mavhum";
-        const orient = H < 0 ? "to'ntarilgan" : "to'g'ri";
-        const size = Math.abs(gamma - 1) < 0.02 ? "teng o'lchamli" : (gamma > 1 ? "kattalashgan" : "kichiklashgan");
-        desc = `${nature}, ${orient}, ${size}`;
-      }
-      return { d, fAbs, F, D, h, f, H, gamma, desc };
-    }
-
-    function renderOpticalBench() {
-      const st = getState();
-      const w = cnv.width, hC = cnv.height;
-      const cx = w / 2, cy = hC / 2 + 10;
-      const scX = 5.2; // 1 sm = 5.2 px
-      const scY = 14;  // 1 sm = 14 px
-
-      ctx.clearRect(0, 0, w, hC);
-
-      // Optik skameyka shkalasi (lineyka)
-      ctx.strokeStyle = "rgba(148,163,184,0.45)";
-      ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(15, cy); ctx.lineTo(w - 15, cy); ctx.stroke();
-
-      ctx.fillStyle = "#94a3b8"; ctx.font = "10px sans-serif";
-      for (let cm = -55; cm <= 55; cm += 5) {
-        const x = cx + cm * scX;
-        const tick = cm % 10 === 0 ? 6 : 3;
-        ctx.beginPath(); ctx.moveTo(x, cy - tick); ctx.lineTo(x, cy + tick); ctx.stroke();
-        if (cm !== 0 && cm % 10 === 0) {
-          ctx.fillText(Math.abs(cm), x - 6, cy + 17);
+    function drawEnvironment(cx, cy, w, h) {
+      if (state.showGrid) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+        ctx.lineWidth = 1;
+        const step = 5 * SCALE; // har 5 sm da katak
+        for (let x = cx % step; x < w; x += step) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
         }
+        for (let y = cy % step; y < h; y += step) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+        ctx.restore();
       }
 
-      // Linza chizish (O)
-      const lensTop = cy - 95, lensBot = cy + 95;
-      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(cx, lensTop); ctx.lineTo(cx, lensBot); ctx.stroke();
-      ctx.fillStyle = "#38bdf8";
-      if (lensType === "conv") {
-        // Yig'uvchi linza strelkalari
-        ctx.beginPath(); ctx.moveTo(cx, lensTop); ctx.lineTo(cx - 7, lensTop + 11); ctx.lineTo(cx + 7, lensTop + 11); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(cx, lensBot); ctx.lineTo(cx - 7, lensBot - 11); ctx.lineTo(cx + 7, lensBot - 11); ctx.fill();
-      } else {
-        // Sochuvchi linza teskari strelkalari
-        ctx.beginPath(); ctx.moveTo(cx, lensTop + 11); ctx.lineTo(cx - 7, lensTop); ctx.lineTo(cx + 7, lensTop); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(cx, lensBot - 11); ctx.lineTo(cx - 7, lensBot); ctx.lineTo(cx + 7, lensBot); ctx.fill();
-      }
-      ctx.font = "bold 12px sans-serif";
-      ctx.fillText("O", cx + 5, cy - 5);
+      // Bosh optik o'q
+      ctx.save();
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, cy);
+      ctx.lineTo(w, cy);
+      ctx.stroke();
+      ctx.restore();
 
-      // Fokuslar F va 2F
-      const marks = [
-        { cm: -st.fAbs, lbl: "F" }, { cm: st.fAbs, lbl: "F" },
-        { cm: -2 * st.fAbs, lbl: "2F" }, { cm: 2 * st.fAbs, lbl: "2F" }
+      // Linza vertikal chizig'i va uchlari
+      const lensHalfH = 145;
+      ctx.save();
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - lensHalfH);
+      ctx.lineTo(cx, cy + lensHalfH);
+      ctx.stroke();
+
+      // Yig'uvchi yoki sochuvchi linza uchlari
+      const dir = state.isConvex ? 1 : -1;
+      ctx.beginPath();
+      ctx.moveTo(cx - 10, cy - lensHalfH + 10 * dir);
+      ctx.lineTo(cx, cy - lensHalfH);
+      ctx.lineTo(cx + 10, cy - lensHalfH + 10 * dir);
+      ctx.moveTo(cx - 10, cy + lensHalfH - 10 * dir);
+      ctx.lineTo(cx, cy + lensHalfH);
+      ctx.lineTo(cx + 10, cy + lensHalfH - 10 * dir);
+      ctx.stroke();
+      ctx.restore();
+
+      // F va 2F nuqtalarini belgilash
+      const fPx = state.fAbs * SCALE;
+      const points = [
+        { x: cx - fPx, label: 'F' },
+        { x: cx + fPx, label: 'F' },
+        { x: cx - 2 * fPx, label: '2F' },
+        { x: cx + 2 * fPx, label: '2F' }
       ];
-      marks.forEach(m => {
-        const mx = cx + m.cm * scX;
-        if (mx > 15 && mx < w - 15) {
-          ctx.fillStyle = "#f59e0b";
-          ctx.beginPath(); ctx.arc(mx, cy, 3.5, 0, Math.PI * 2); ctx.fill();
-          ctx.fillText(m.lbl, mx - 6, cy - 8);
+      ctx.save();
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      points.forEach(pt => {
+        if (pt.x > 10 && pt.x < w - 10) {
+          ctx.beginPath();
+          ctx.arc(pt.x, cy, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillText(pt.label, pt.x, cy + 18);
         }
       });
+      ctx.fillText('O', cx - 10, cy + 16);
+      ctx.restore();
+    }
+    function render() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
 
-      // Buyum (AB)
-      const objX = cx - st.d * scX;
-      const objTopY = cy - st.h * scY;
-      drawArrow(objX, cy, objX, objTopY, "#10b981", 3);
-      ctx.fillStyle = "#10b981";
-      ctx.fillText("B", objX - 12, objTopY);
-      ctx.fillText("A", objX - 12, cy + 14);
+      ctx.clearRect(0, 0, w, h);
+      drawEnvironment(cx, cy, w, h);
 
-      // 1-nur: Bosh optik o'qqa parallel -> linzadan o'tib fokusga
-      drawRay(objX, objTopY, cx, objTopY, "#fbbf24");
-      if (lensType === "conv") {
-        const fRightX = cx + st.fAbs * scX;
-        const slope1 = (cy - objTopY) / (fRightX - cx);
-        drawRay(cx, objTopY, w - 10, objTopY + slope1 * (w - 10 - cx), "#fbbf24");
-        if (st.d < st.fAbs && isFinite(st.f)) {
-          const imgX = cx + st.f * scX;
-          const imgTopY = cy - st.H * scY;
-          drawRay(cx, objTopY, imgX, imgTopY, "#fbbf24", true);
+      const F = state.isConvex ? state.fAbs : -state.fAbs;
+      const d = state.d;
+      const objX = cx - d * SCALE;
+      const objTopY = cy - state.h * SCALE;
+
+      // Buyumni chizish
+      drawArrow(objX, cy, objX, objTopY, '#16a34a', 3, false);
+
+      // 1/F = 1/d + 1/f => f = (d * F) / (d - F)
+      const denom = d - F;
+      let fVal = Infinity;
+      let gamma = Infinity;
+      let typeText = "Tasvir cheksizlikda (hosil bo'lmaydi)";
+
+      if (Math.abs(denom) > 0.001) {
+        fVal = (d * F) / denom;
+        gamma = Math.abs(fVal / d);
+        const isReal = fVal > 0;
+        const sizeLabel = Math.abs(gamma - 1) < 0.02 ? 'teng' : (gamma > 1 ? 'kattalashgan' : 'kichiklashgan');
+        typeText = isReal
+          ? `Haqiqiy, to'nkarilgan, ${sizeLabel}`
+          : `Mavhum, to'g'ri, ${sizeLabel}`;
+      }
+
+      // Nurlar yo'lini chizish
+      if (state.showRays) {
+        ctx.save();
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 1.6;
+
+        // 1-nur: Bosh optik o'qqa parallel -> linzadan so'ng fokusdan o'tadi
+        ctx.beginPath();
+        ctx.moveTo(objX, objTopY);
+        ctx.lineTo(cx, objTopY);
+        ctx.stroke();
+
+        const focusX = cx + F * SCALE;
+        const slope1 = (cy - objTopY) / (focusX - cx);
+        ctx.beginPath();
+        ctx.moveTo(cx, objTopY);
+        ctx.lineTo(w, objTopY + slope1 * (w - cx));
+        ctx.stroke();
+
+        // Mavhum davomi (sochuvchi linza yoki d < F holatida)
+        if (fVal < 0) {
+          ctx.save();
+          ctx.setLineDash([5, 5]);
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.6)';
+          ctx.beginPath();
+          ctx.moveTo(cx, objTopY);
+          ctx.lineTo(0, objTopY - slope1 * cx);
+          ctx.stroke();
+          ctx.restore();
         }
+
+        // 2-nur: Optik markaz (O) orqali sinmasdan o'tuvchi nur
+        const slope2 = (cy - objTopY) / (cx - objX);
+        ctx.beginPath();
+        ctx.moveTo(objX, objTopY);
+        ctx.lineTo(w, objTopY + slope2 * (w - objX));
+        ctx.stroke();
+
+        if (fVal < 0) {
+          ctx.save();
+          ctx.setLineDash([5, 5]);
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.6)';
+          ctx.beginPath();
+          ctx.moveTo(objX, objTopY);
+          ctx.lineTo(0, objTopY - slope2 * objX);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      // Tasvirni chizish
+      if (Number.isFinite(fVal)) {
+        const imgX = cx + fVal * SCALE;
+        const imgH = state.h * (fVal / d); // musbat f -> pastga qaragan (to'nkarilgan)
+        const imgTopY = cy + imgH * SCALE;
+        const isVirtual = fVal < 0;
+
+        if (imgX > -200 && imgX < w + 200) {
+          drawArrow(imgX, cy, imgX, imgTopY, '#dc2626', 3, isVirtual);
+        }
+
+        valF.textContent = `${fVal.toFixed(1)} sm`;
+        valGamma.textContent = `${gamma.toFixed(2)}×`;
       } else {
-        const fLeftX = cx - st.fAbs * scX;
-        const slope1 = (objTopY - cy) / (cx - fLeftX);
-        drawRay(cx, objTopY, w - 10, objTopY + slope1 * (w - 10 - cx), "#fbbf24");
-        drawRay(cx, objTopY, fLeftX, cy, "#fbbf24", true);
+        valF.textContent = '∞';
+        valGamma.textContent = '∞';
       }
+      valType.textContent = typeText;
+    }
+    btnConvex.addEventListener('click', () => {
+      state.isConvex = true;
+      btnConvex.classList.add('active');
+      btnConcave.classList.remove('active');
+      render();
+    });
 
-      // 2-nur: Optik markaz (O) orqali sinmasdan o'tuvchi nur
-      const slope2 = (cy - objTopY) / (cx - objX);
-      drawRay(objX, objTopY, w - 10, objTopY + slope2 * (w - 10 - objX), "#60a5fa");
-      if (isFinite(st.f) && st.f < 0) {
-        const imgX = cx + st.f * scX;
-        const imgTopY = cy - st.H * scY;
-        drawRay(objX, objTopY, imgX, imgTopY, "#60a5fa", true);
-      }
+    btnConcave.addEventListener('click', () => {
+      state.isConvex = false;
+      btnConcave.classList.add('active');
+      btnConvex.classList.remove('active');
+      render();
+    });
 
-      // Tasvir (A1B1)
-      if (isFinite(st.f)) {
-        const imgX = cx + st.f * scX;
-        const imgTopY = cy - st.H * scY;
-        if (imgX > 10 && imgX < w - 10) {
-          drawArrow(imgX, cy, imgX, imgTopY, "#f43f5e", 3);
-          ctx.fillStyle = "#f43f5e";
-          ctx.fillText("B₁", imgX + 5, imgTopY);
-          ctx.fillText("A₁", imgX + 5, cy + 14);
-        }
-      }
+    inpD.addEventListener('input', () => {
+      state.d = Number(inpD.value);
+      lblD.textContent = `${state.d} sm`;
+      render();
+    });
 
-      statsEl.innerHTML = `
-        <div class="lb-stat">Tasvir masofasi: <b>${isFinite(st.f) ? st.f.toFixed(1) + " sm" : "∞"}</b></div>
-        <div class="lb-stat">Optik kuch: <b>D = ${st.D > 0 ? "+" : ""}${st.D.toFixed(2)} dptr</b></div>
-        <div class="lb-stat">Kattalashtirish: <b>Γ = ${isFinite(st.gamma) ? st.gamma.toFixed(2) + "×" : "∞"}</b></div>
-        <div class="lb-stat">Tasvir tavsifi: <b>${st.desc}</b></div>
+    inpF.addEventListener('input', () => {
+      state.fAbs = Number(inpF.value);
+      lblF.textContent = `${state.fAbs} sm`;
+      render();
+    });
+
+    inpH.addEventListener('input', () => {
+      state.h = Number(inpH.value);
+      lblH.textContent = `${state.h} sm`;
+      render();
+    });
+
+    chkRays.addEventListener('change', () => {
+      state.showRays = chkRays.checked;
+      render();
+    });
+
+    chkGrid.addEventListener('change', () => {
+      state.showGrid = chkGrid.checked;
+      render();
+    });
+
+    btnRecord.addEventListener('click', () => {
+      const F = state.isConvex ? state.fAbs : -state.fAbs;
+      const denom = state.d - F;
+      const fStr = Math.abs(denom) > 0.001 ? ((state.d * F) / denom).toFixed(1) : '∞';
+      const gStr = Math.abs(denom) > 0.001 ? Math.abs(F / denom).toFixed(2) + '×' : '∞';
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td>${state.isConvex ? "Yig'uvchi" : 'Sochuvchi'}</td>
+        <td>${F} sm</td>
+        <td>${state.d} sm</td>
+        <td>${fStr} sm</td>
+        <td>${gStr}</td>
       `;
-    }
-    dS.addEventListener("input", renderOpticalBench);
-    fS.addEventListener("input", renderOpticalBench);
-    hS.addEventListener("input", renderOpticalBench);
-    renderOpticalBench();
-
-    // O'lchovlar jadvalini yangilash
-    function renderTable() {
-      if (records.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" style="opacity:0.7;">O'lchov natijalarini kiritish uchun yuqoridagi tugmani bosing</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = records.map((r, i) => `
-        <tr>
-          <td>${i + 1}</td>
-          <td>${r.type === "conv" ? "Yig'uvchi" : "Sochuvchi"}</td>
-          <td>${r.d.toFixed(1)}</td>
-          <td>${r.f.toFixed(1)}</td>
-          <td><b>${r.fCalc.toFixed(2)}</b></td>
-          <td>${r.D > 0 ? "+" : ""}${r.D.toFixed(2)}</td>
-          <td>${r.gamma.toFixed(2)}</td>
-          <td>${r.err.toFixed(2)}%</td>
-        </tr>
-      `).join("");
-    }
-
-    root.querySelector("#recordBtn").addEventListener("click", () => {
-      const st = getState();
-      if (!isFinite(st.f)) return;
-      // Kichik o'lchov tasodifiy xatosi (±0.2 sm) bilan eksperimental f
-      const fMeas = Number((st.f + (Math.random() - 0.5) * 0.4).toFixed(1));
-      const fCalc = (st.d * fMeas) / (st.d + fMeas);
-      const Dcalc = 100 / fCalc;
-      const err = (Math.abs(fCalc - st.F) / Math.abs(st.F)) * 100;
-
-      records.push({
-        type: lensType,
-        d: st.d,
-        f: fMeas,
-        fCalc: fCalc,
-        D: Dcalc,
-        gamma: Math.abs(fMeas / st.d),
-        err: err
-      });
-      renderTable();
+      recordTbody.prepend(row);
     });
 
-    root.querySelector("#clearTblBtn").addEventListener("click", () => {
-      records = [];
-      renderTable();
+    btnReset.addEventListener('click', () => {
+      state.isConvex = true;
+      state.d = 30;
+      state.fAbs = 15;
+      state.h = 10;
+      state.showRays = true;
+      state.showGrid = true;
+
+      btnConvex.classList.add('active');
+      btnConcave.classList.remove('active');
+      inpD.value = '30'; lblD.textContent = '30 sm';
+      inpF.value = '15'; lblF.textContent = '15 sm';
+      inpH.value = '10'; lblH.textContent = '10 sm';
+      chkRays.checked = true;
+      chkGrid.checked = true;
+      recordTbody.innerHTML = '';
+      render();
     });
 
-    // § 3. Izohli nazorat savollari
-    const questions = [
-      {
-        q: "1. Fokus masofasi F = 20 sm bo'lgan yig'uvchi linzadan d = 30 sm masofada buyum joylashgan. Tasvir linzadan qanday masofada va qanday ko'rinishda hosil bo'ladi?",
-        opts: [
-          "f = 60 sm; haqiqiy, to'ntarilgan, 2 marta kattalashgan",
-          "f = 12 sm; mavhum, to'g'ri, kichiklashgan",
-          "f = 60 sm; mavhum, to'g'ri, 2 marta kattalashgan",
-          "f = 30 sm; haqiqiy, to'ntarilgan, teng o'lchamli"
-        ],
-        ans: 0,
-        exp: "1/f = 1/F - 1/d = 1/20 - 1/30 = 1/60 ⇒ f = +60 sm (haqiqiy, to'ntarilgan). Kattalashtirish: Γ = f/d = 60/30 = 2."
-      },
-      {
-        q: "2. Sochuvchi linza yordamida buyumning qanday tasvirini olish mumkin?",
-        opts: [
-          "Faqat haqiqiy, to'ntarilgan va kichiklashgan",
-          "Faqat mavhum, to'g'ri va kichiklashgan",
-          "Buyum masofasiga qarab haqiqiy ham, mavhum ham",
-          "Faqat mavhum, to'ntarilgan va kattalashgan"
-        ],
-        ans: 1,
-        exp: "Sochuvchi linzada (F < 0) 1/f = -1/|F| - 1/d < 0 bo'lgani uchun f har doim manfiy va |f| < d bo'ladi. Demak, tasvir doimo mavhum, to'g'ri va kichiklashgan bo'ladi."
-      },
-      {
-        q: "3. Optik kuchi D = -4 dptr bo'lgan linzaning turi va fokus masofasi nimaga teng?",
-        opts: [
-          "Yig'uvchi, F = +25 sm",
-          "Sochuvchi, F = -25 sm",
-          "Sochuvchi, F = -40 sm",
-          "Yig'uvchi, F = +4 sm"
-        ],
-        ans: 1,
-        exp: "D < 0 bo'lgani uchun linza sochuvchi. Fokus masofasi: F = 1 / D = 1 / (-4) = -0.25 m = -25 sm."
-      }
-    ];
-
-    const qBox = root.querySelector("#lensQuiz");
-    qBox.innerHTML = questions.map((item, qi) => `
-      <div class="lb-qcard">
-        <p style="font-weight:600; margin-bottom:6px;">${item.q}</p>
-        ${item.opts.map((o, oi) => `<button class="lb-opt" data-q="${qi}" data-o="${oi}">${o}</button>`).join("")}
-        <div class="lb-qexp" id="lqexp_${qi}"></div>
-      </div>
-    `).join("");
-
-    qBox.querySelectorAll(".lb-opt").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const qi = Number(btn.getAttribute("data-q"));
-        const oi = Number(btn.getAttribute("data-o"));
-        const siblings = qBox.querySelectorAll(`.lb-opt[data-q="${qi}"]`);
-        const expBox = root.querySelector(`#lqexp_${qi}`);
-        siblings.forEach(s => s.classList.remove("ok", "no"));
-
-        if (oi === questions[qi].ans) {
-          btn.classList.add("ok");
-          expBox.style.background = "rgba(16,185,129,0.14)";
-          expBox.style.borderLeft = "3px solid #10b981";
-          expBox.innerHTML = `<b>✓ To'g'ri!</b> ${questions[qi].exp}`;
-        } else {
-          btn.classList.add("no");
-          siblings[questions[qi].ans].classList.add("ok");
-          expBox.style.background = "rgba(239,68,68,0.14)";
-          expBox.style.borderLeft = "3px solid #ef4444";
-          expBox.innerHTML = `<b>✕ Noto'g'ri!</b> ${questions[qi].exp}`;
-        }
-        expBox.classList.add("show");
-      });
-    });
+    render();
   }
 };
