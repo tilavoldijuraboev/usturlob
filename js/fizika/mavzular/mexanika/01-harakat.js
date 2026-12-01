@@ -258,6 +258,7 @@ window.CURRENT_TOPIC = {
     <div class="ac-sec">
       <div class="ac-h">§ 5. Nazorat savollari (Test)</div>
       <div id="quizBox"></div>
+      <div id="mex-visuals-root"></div>
     </div>
   `,
   onRender(root) {
@@ -268,6 +269,201 @@ window.CURRENT_TOPIC = {
         btn.textContent = box.classList.contains("open") ? "Yechimni yashirish" : "Yechimni ko'rish";
       });
     });
+    const mexVis = root.querySelector('#mex-visuals-root');
+    if (mexVis) {
+      function el(tag, attrs = {}, children = []) {
+        const node = document.createElement(tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          if (k === 'text') node.textContent = v;
+          else if (k === 'style') node.style.cssText = v;
+          else node.setAttribute(k, v);
+        }
+        children.forEach(c => node.appendChild(typeof c === 'string' ? document.createTextNode(c) : c));
+        return node;
+      }
+
+      function svgEl(tag, attrs = {}, children = []) {
+        const node = document.createElementNS('http://w3.org', tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          if (k === 'text') node.textContent = v;
+          else node.setAttribute(k, v);
+        }
+        children.forEach(c => node.appendChild(typeof c === 'string' ? document.createTextNode(c) : c));
+        return node;
+      }
+
+      // 1-VIZUAL: Radius-vektor va ko'chish vektorining SVG chizmasi
+      const cardSvg = el('div', { style: 'border:1px solid rgba(148,163,184,0.3);border-radius:12px;padding:16px;margin:16px 0;background:rgba(148,163,184,0.06);' });
+      cardSvg.appendChild(el('h3', { style: 'margin-top:0;', text: '1-chizma. Radius-vektorlar va ko‘chish vektori geometriyasi' }));
+
+      const svg = svgEl('svg', { viewBox: '0 0 680 250', style: 'width:100%;height:auto;display:block;' }, [
+        // O'qlar
+        svgEl('line', { x1: '60', y1: '210', x2: '630', y2: '210', stroke: '#64748b', 'stroke-width': '2' }),
+        svgEl('line', { x1: '60', y1: '210', x2: '60', y2: '20', stroke: '#64748b', 'stroke-width': '2' }),
+        svgEl('text', { x: '638', y: '214', 'font-size': '14', 'font-weight': 'bold', fill: 'currentColor', text: 'X' }),
+        svgEl('text', { x: '55', y: '14', 'font-size': '14', 'font-weight': 'bold', fill: 'currentColor', text: 'Y' }),
+        svgEl('text', { x: '42', y: '225', 'font-size': '13', 'font-weight': 'bold', fill: 'currentColor', text: 'O' }),
+        // Egri trayektoriya
+        svgEl('path', { d: 'M 180 150 Q 320 30 500 95', fill: 'none', stroke: '#94a3b8', 'stroke-width': '2.2', 'stroke-dasharray': '6 4' }),
+        // r0 vektori
+        svgEl('line', { x1: '60', y1: '210', x2: '180', y2: '150', stroke: '#0284c7', 'stroke-width': '2.5' }),
+        svgEl('circle', { cx: '180', cy: '150', r: '4.5', fill: '#0284c7' }),
+        svgEl('text', { x: '105', y: '172', 'font-size': '14', 'font-weight': 'bold', fill: '#0284c7', text: 'r₀' }),
+        svgEl('text', { x: '165', y: '138', 'font-size': '13', 'font-weight': 'bold', fill: 'currentColor', text: 'M₀(x₀, y₀)' }),
+        // r vektori
+        svgEl('line', { x1: '60', y1: '210', x2: '500', y2: '95', stroke: '#16a34a', 'stroke-width': '2.5' }),
+        svgEl('circle', { cx: '500', cy: '95', r: '4.5', fill: '#16a34a' }),
+        svgEl('text', { x: '295', y: '165', 'font-size': '14', 'font-weight': 'bold', fill: '#16a34a', text: 'r' }),
+        svgEl('text', { x: '508', y: '92', 'font-size': '13', 'font-weight': 'bold', fill: 'currentColor', text: 'M(x, y)' }),
+        // Ko'chish vektori delta r
+        svgEl('line', { x1: '180', y1: '150', x2: '500', y2: '95', stroke: '#dc2626', 'stroke-width': '3' }),
+        svgEl('text', { x: '330', y: '112', 'font-size': '14', 'font-weight': 'bold', fill: '#dc2626', text: 'Δr = r − r₀' }),
+        svgEl('text', { x: '345', y: '56', 'font-size': '12', fill: '#64748b', text: 'Trayektoriya (yo‘l s)' })
+      ]);
+      cardSvg.appendChild(svg);
+      mexVis.appendChild(cardSvg);
+      // 2-VIZUAL: Harakatning nisbiyligi jonli animatsiyasi (Canvas)
+      const cardAnim = el('div', { style: 'border:1px solid rgba(148,163,184,0.3);border-radius:12px;padding:16px;margin:16px 0;background:rgba(148,163,184,0.06);' });
+      cardAnim.appendChild(el('h3', { style: 'margin-top:0;', text: '2-animatsiya. Harakatning nisbiyligi (Vagon va Yer sanoq sistemalari)' }));
+
+      const cAnim = el('canvas', { width: '660', height: '240', style: 'width:100%;height:auto;border-radius:8px;background:#ffffff;border:1px solid #cbd5e1;display:block;' });
+      const btnFrame = el('button', { type: 'button', style: 'padding:6px 14px;border-radius:7px;border:1px solid #0284c7;background:#0284c7;color:#fff;cursor:pointer;font-weight:600;', text: 'Sanoq sistemasi: Yer (Parabola)' });
+      const btnReplay = el('button', { type: 'button', style: 'padding:6px 14px;border-radius:7px;border:1px solid #64748b;background:transparent;color:inherit;cursor:pointer;font-weight:600;', text: 'Qayta boshlash' });
+
+      cardAnim.appendChild(cAnim);
+      cardAnim.appendChild(el('div', { style: 'display:flex;gap:10px;margin-top:10px;' }, [btnFrame, btnReplay]));
+      mexVis.appendChild(cardAnim);
+
+      const ctxA = cAnim.getContext('2d');
+      let groundFrame = true;
+      let tAnim = 0;
+      let trail = [];
+
+      btnFrame.onclick = () => {
+        groundFrame = !groundFrame;
+        btnFrame.textContent = groundFrame ? 'Sanoq sistemasi: Yer (Parabola)' : "Sanoq sistemasi: Vagon (To'g'ri chiziq)";
+        tAnim = 0;
+        trail = [];
+      };
+      btnReplay.onclick = () => { tAnim = 0; trail = []; };
+
+      function stepRelativity() {
+        if (!document.body.contains(cAnim)) return;
+        const w = cAnim.width, h = cAnim.height, groundY = h - 35;
+        ctxA.clearRect(0, 0, w, h);
+
+        // Yer chizig'i
+        ctxA.strokeStyle = '#64748b'; ctxA.lineWidth = 2;
+        ctxA.beginPath(); ctxA.moveTo(0, groundY); ctxA.lineTo(w, groundY); ctxA.stroke();
+
+        const vx = 140, vy0 = 260, g = 260;
+        const T = (2 * vy0) / g;
+        tAnim += 0.016;
+        if (tAnim > T) { tAnim = 0; trail = []; }
+
+        const cartX = groundFrame ? 80 + vx * tAnim : 280;
+        // Aravacha
+        ctxA.fillStyle = 'rgba(2,132,199,0.18)'; ctxA.strokeStyle = '#0284c7'; ctxA.lineWidth = 2;
+        ctxA.fillRect(cartX - 45, groundY - 40, 90, 32);
+        ctxA.strokeRect(cartX - 45, groundY - 40, 90, 32);
+        [cartX - 28, cartX + 28].forEach(wx => {
+          ctxA.beginPath(); ctxA.arc(wx, groundY - 6, 6, 0, 6.28); ctxA.stroke();
+        });
+
+        // Sharcha koordinatasi
+        const ballX = cartX;
+        const ballY = (groundY - 46) - (vy0 * tAnim - 0.5 * g * tAnim * tAnim);
+        trail.push({ x: ballX, y: ballY });
+
+        // Trayektoriya izi
+        ctxA.strokeStyle = '#dc2626'; ctxA.lineWidth = 2;
+        ctxA.beginPath();
+        trail.forEach((p, i) => i === 0 ? ctxA.moveTo(p.x, p.y) : ctxA.lineTo(p.x, p.y));
+        ctxA.stroke();
+
+        // Sharcha
+        ctxA.fillStyle = '#dc2626';
+        ctxA.beginPath(); ctxA.arc(ballX, ballY, 7, 0, 6.28); ctxA.fill();
+
+        requestAnimationFrame(stepRelativity);
+      }
+      requestAnimationFrame(stepRelativity);
+      // 3-VIZUAL: Yo'l s(t) va ko'chish moduli |Δr(t)| dinamik grafigi
+      const cardGraph = el('div', { style: 'border:1px solid rgba(148,163,184,0.3);border-radius:12px;padding:16px;margin:16px 0;background:rgba(148,163,184,0.06);' });
+      cardGraph.appendChild(el('h3', { style: 'margin-top:0;', text: '3-grafik. Aylana bo‘ylab harakatda yo‘l s(t) va ko‘chish moduli |Δr(t)| farqi' }));
+
+      const cGraph = el('canvas', { width: '660', height: '240', style: 'width:100%;height:auto;border-radius:8px;background:#ffffff;border:1px solid #cbd5e1;display:block;' });
+      const phiSpan = el('span', { text: '180° (π rad)' });
+      const inpPhi = el('input', { type: 'range', min: '0', max: '360', value: '180', style: 'width:100%;margin-top:6px;' });
+      const gInfo = el('div', { style: 'font-size:0.9em;margin-top:8px;font-weight:600;' });
+
+      cardGraph.appendChild(cGraph);
+      cardGraph.appendChild(el('div', { style: 'margin-top:10px;display:flex;justify-content:space-between;font-weight:600;' }, [
+        el('span', { text: 'Burilish burchagi (φ):' }), phiSpan
+      ]));
+      cardGraph.appendChild(inpPhi);
+      cardGraph.appendChild(gInfo);
+      mexVis.appendChild(cardGraph);
+
+      const ctxG = cGraph.getContext('2d');
+      function renderPathGraph() {
+        const w = cGraph.width, h = cGraph.height, R = 68, cx = 115, cy = h / 2;
+        const deg = Number(inpPhi.value);
+        const rad = (deg * Math.PI) / 180;
+        phiSpan.textContent = `${deg}° (${(deg / 180).toFixed(2)}π rad)`;
+        ctxG.clearRect(0, 0, w, h);
+
+        // Chapda: Aylana trayektoriya, yo'l yoyi (ko'k) va ko'chish vatari (qizil)
+        ctxG.strokeStyle = '#cbd5e1'; ctxG.lineWidth = 2;
+        ctxG.beginPath(); ctxG.arc(cx, cy, R, 0, 6.28); ctxG.stroke();
+
+        ctxG.strokeStyle = '#0284c7'; ctxG.lineWidth = 3.5;
+        ctxG.beginPath(); ctxG.arc(cx, cy, R, 0, rad); ctxG.stroke();
+
+        const x0 = cx + R, y0 = cy;
+        const x1 = cx + R * Math.cos(rad), y1 = cy + R * Math.sin(rad);
+        ctxG.strokeStyle = '#dc2626'; ctxG.lineWidth = 2.5;
+        ctxG.beginPath(); ctxG.moveTo(x0, y0); ctxG.lineTo(x1, y1); ctxG.stroke();
+
+        // O'ngda: s(φ) = R·φ (chiziqli) va |Δr(φ)| = 2R·sin(φ/2) grafigi
+        const gx = 250, gy = h - 35, gw = 380, gh = 175;
+        ctxG.strokeStyle = '#64748b'; ctxG.lineWidth = 1.5;
+        ctxG.beginPath(); ctxG.moveTo(gx, 20); ctxG.lineTo(gx, gy); ctxG.lineTo(gx + gw, gy); ctxG.stroke();
+
+        const maxS = 2 * Math.PI;
+        // s(φ) chizig'i (ko'k)
+        ctxG.strokeStyle = '#0284c7'; ctxG.lineWidth = 2.2;
+        ctxG.beginPath();
+        for (let a = 0; a <= maxS; a += 0.05) {
+          const px = gx + (a / maxS) * gw, py = gy - (a / maxS) * gh;
+          a === 0 ? ctxG.moveTo(px, py) : ctxG.lineTo(px, py);
+        }
+        ctxG.stroke();
+
+        // |Δr(φ)| egri chizig'i (qizil)
+        ctxG.strokeStyle = '#dc2626'; ctxG.lineWidth = 2.2;
+        ctxG.beginPath();
+        for (let a = 0; a <= maxS; a += 0.05) {
+          const disp = 2 * Math.sin(a / 2);
+          const px = gx + (a / maxS) * gw, py = gy - (disp / maxS) * gh;
+          a === 0 ? ctxG.moveTo(px, py) : ctxG.lineTo(px, py);
+        }
+        ctxG.stroke();
+
+        // Joriy nuqtalar
+        const curX = gx + (rad / maxS) * gw;
+        const curSY = gy - (rad / maxS) * gh;
+        const curDY = gy - ((2 * Math.sin(rad / 2)) / maxS) * gh;
+        ctxG.fillStyle = '#0284c7'; ctxG.beginPath(); ctxG.arc(curX, curSY, 4.5, 0, 6.28); ctxG.fill();
+        ctxG.fillStyle = '#dc2626'; ctxG.beginPath(); ctxG.arc(curX, curDY, 4.5, 0, 6.28); ctxG.fill();
+
+        const sVal = rad.toFixed(2);
+        const dVal = (2 * Math.sin(rad / 2)).toFixed(2);
+        gInfo.textContent = `Ko'k: Yo'l s = ${sVal}·R  |  Qizil: Ko'chish moduli |Δr| = ${dVal}·R (har doim s ≥ |Δr|)`;
+      }
+      inpPhi.oninput = renderPathGraph;
+      renderPathGraph();
+    } // <-- if (mexVis) yopilishi
 
     // MODEL 1: 2D Tekislikda erkin trayektoriya konstruktori (XOY)
     const pCnv = root.querySelector("#pathCanvas");
