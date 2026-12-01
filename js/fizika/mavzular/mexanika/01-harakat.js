@@ -1,734 +1,477 @@
 window.CURRENT_TOPIC = {
-  headerTitle: "1-bob • Mexanika • 1.1-mavzu",
-  content: String.raw`
-    <!-- 1. MEXANIK HARAKAT VA NISBIYLIK -->
-    <div class="content-box" style="margin-bottom:16px;">
-      <h3>1. Mexanik harakat va uning nisbiyligi</h3>
-      <p>Kundalik hayotda hamma narsa harakatda: ko'chada yurayotgan mashina, osmonda uchayotgan qush, shamolda tebranayotgan daraxt bargi va Quyosh atrofida aylanayotgan Yer. Fizikada jismlarning fazodagi o'rnini o'zgartirishini <strong>mexanik harakat</strong> o'rganadi.</p>
-      
-      <p style="margin-top:8px;"><strong>Ta'rif:</strong> Jismning vaqt o'tishi bilan fazodagi vaziyatining boshqa jismlarga nisbatan o'zgarishiga <em>mexanik harakat</em> deyiladi.</p>
+  headerTitle: "1.1. Mexanik harakat va sanoq sistemasi",
+  content: `
+    <style>
+      .m-box { background: rgba(128,128,128,0.07); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin: 14px 0; }
+      .m-h { color: var(--accent); font-weight: 700; font-size: 1.05rem; margin-bottom: 8px; border-bottom: 1px solid var(--border); padding-bottom: 5px; }
+      .m-der { background: rgba(128,128,128,0.06); border-left: 3px solid var(--accent); padding: 8px 12px; margin: 8px 0; font-size: 0.94rem; }
+      .m-btn { background: rgba(128,128,128,0.15); color: inherit; border: 1px solid var(--border); padding: 7px 11px; border-radius: 7px; cursor: pointer; font-weight: 600; font-size: 0.88rem; }
+      .m-btn.active, .m-btn-p { background: var(--accent); color: #fff; border-color: var(--accent); }
+      .m-cnv { width: 100%; display: block; border-radius: 8px; background: #0f172a; border: 1px solid var(--border); margin: 8px 0; touch-action: none; }
+      .m-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; margin-top: 8px; }
+      .m-stat { background: rgba(128,128,128,0.1); padding: 7px 10px; border-radius: 7px; font-size: 0.88rem; }
+      .m-sol { display: none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 0.93rem; }
+      .m-sol.open { display: block; }
+      .m-opt { display: block; width: 100%; text-align: left; margin: 5px 0; padding: 9px 11px; border-radius: 7px; border: 1px solid var(--border); background: rgba(128,128,128,0.06); color: inherit; cursor: pointer; font-size: 0.92rem; }
+      .m-opt.ok { background: rgba(16,185,129,0.2); border-color: #10b981; }
+      .m-opt.no { background: rgba(239,68,68,0.2); border-color: #ef4444; }
+    </style>
 
-      <p style="margin-top:8px;"><strong>Hayotiy misol:</strong> Siz poyezd vagonida deraza yonida o'tiribsiz, stol ustida esa kitob turibdi. Vagon ichidagi yo'lovchi uchun kitob qimirlamayapti (tinch turibdi). Lekin temiryo'l chetida turgan odam uchun bu kitob ham, siz ham poyezd tezligida oldinga ketmoqdasiz. Demak, bir jismning o'zi bir vaqtning o'zida ham tinch, ham harakatda bo'lishi mumkin — bu <strong>harakatning nisbiyligi</strong> deyiladi.</p>
+    <div class="m-box">
+      <div class="m-h">§ 1. Mexanik harakat, sanoq sistemasi va ko'chish formulalari</div>
+      <p><b>Ta'rif 1.</b> Jismning fazodagi vaziyatining vaqt o'tishi bilan boshqa jismlarga nisbatan o'zgarishi <b>mexanik harakat</b> deyiladi.</p>
+      <p style="margin-top:5px;"><b>Ta'rif 2.</b> O'lchamlarini berilgan sharoitda hisobga olmaslik mumkin bo'lgan jism <b>moddiy nuqta</b> deyiladi.</p>
+      <p style="margin-top:5px;"><b>Ta'rif 3.</b> Sanoq jismi, unga bog'langan koordinata o'qlari va vaqtni o'lchovchi asbob majmui <b>sanoq sistemasi</b> $\{O, X, Y, Z, t\}$ ni tashkil etadi.</p>
 
-      <!-- 1-INTERAKTIV: TELEFONGA MOSLASHUVCHAN POYEZD VA KUZATUVCHI -->
-      <div style="background:var(--bg-main); border:1px solid var(--border); border-radius:12px; padding:12px; margin-top:12px;">
-        <div style="font-weight:600; margin-bottom:8px; font-size:0.92rem;">Kuzatuvchini tanlang va tezliklarni o'zgartirib ko'ring:</div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
-          <button class="back-btn frame-btn" data-frame="ground" style="background:var(--accent); color:#fff; font-size:0.85rem;">🌍 Yerdan kuzatish</button>
-          <button class="back-btn frame-btn" data-frame="train" style="font-size:0.85rem;">🚄 Poyezd ichidan</button>
-          <button class="back-btn frame-btn" data-frame="walker" style="font-size:0.85rem;">🚶 Yo'lovchi bilan birga</button>
+      <div class="m-der">
+        <b>1. Ko'chish vektori va 3D modulni keltirib chiqarish:</b><br>
+        Boshlang'ich $M_0(x_0, y_0, z_0)$ va oxirgi $M(x, y, z)$ nuqtalarning radius-vektorlari:
+        $$\vec{r}_0 = x_0\vec{i} + y_0\vec{j} + z_0\vec{k}, \qquad \vec{r} = x\vec{i} + y\vec{j} + z\vec{k}$$
+        Ko'chish vektori radius-vektorlar farqiga teng:
+        $$\vec{s} = \Delta\vec{r} = \vec{r} - \vec{r}_0 = (x - x_0)\vec{i} + (y - y_0)\vec{j} + (z - z_0)\vec{k}$$
+        Proyeksiyalarni $s_x = x - x_0$, $s_y = y - y_0$, $s_z = z - z_0$ deb belgilab, Pifagor teoremasini ikki marta qo'llasak:
+        $$s = |\vec{s}| = \sqrt{s_x^2 + s_y^2 + s_z^2} = \sqrt{(x - x_0)^2 + (y - y_0)^2 + (z - z_0)^2}$$
+      </div>
+
+      <div class="m-der">
+        <b>2. Ikki o'lchovli ($XOY$) tekislikdagi hisoblar:</b><br>
+        Tekislikda $z = z_0 = 0$ bo'lgani uchun ko'chish proyeksiyalari va moduli:
+        $$s_x = x - x_0, \qquad s_y = y - y_0, \qquad s = \sqrt{s_x^2 + s_y^2} = \sqrt{(x - x_0)^2 + (y - y_0)^2}$$
+        Ko'chish vektorining $OX$ o'qi bilan tashkil etgan $\alpha$ burchagi trigonometrik nisbatlardan kelib chiqadi:
+        $$\cos\alpha = \frac{s_x}{s}, \quad \sin\alpha = \frac{s_y}{s} \quad \Rightarrow \quad \tan\alpha = \frac{s_y}{s_x} \quad \Rightarrow \quad \alpha = \arctan\left(\frac{y - y_0}{x - x_0}\right)$$
+      </div>
+    </div>
+    <div class="m-box">
+      <div class="m-h">§ 2. Harakatning nisbiyligi va tezliklarni qo'shish (1D va 2D)</div>
+
+      <div class="m-der">
+        <b>1. Galiley almashtirishlari va vektor qonunni keltirib chiqarish:</b><br>
+        Qo'zg'almas $K$ va unga nisbatan $\vec{v}_1$ tezlik bilan ilgarilanma harakatlanayotgan $K'$ sanoq sistemalarini qaraymiz. $\Delta t$ vaqtda $K'$ sistemaning boshi $\Delta\vec{r}_{O'} = \vec{v}_1 \Delta t$ ga siljiydi. Moddiy nuqtaning radius-vektorlari bog'lanishi:
+        $$\vec{r} = \vec{r}' + \vec{r}_{O'} \quad \Rightarrow \quad \Delta\vec{r} = \Delta\vec{r}' + \vec{v}_1 \Delta t$$
+        Tenglikning ikkala tomonini $\Delta t$ ga bo'lib, tezliklarni qo'shish va nisbiy tezlik formulalarini olamiz:
+        $$\frac{\Delta\vec{r}}{\Delta t} = \frac{\Delta\vec{r}'}{\Delta t} + \vec{v}_1 \quad \Rightarrow \quad \vec{v} = \vec{v}' + \vec{v}_1 \quad \text{va} \quad \vec{v}' = \vec{v} - \vec{v}_1$$
+      </div>
+
+      <div class="m-der">
+        <b>2. Ikki o'lchovli ($XOY$) tekislikda $\varphi$ burchak ostida tezliklarni qo'shish:</b><br>
+        $OX$ o'qini $\vec{v}_1$ yo'nalishi bo'yicha yo'naltiramiz. Unga $\varphi$ burchak ostida yo'nalgan $\vec{v}'$ (yoki $\vec{v}_2$) tezlik proyeksiyalari:
+        $$v_x = v_1 + v_2 \cos\varphi, \qquad v_y = v_2 \sin\varphi$$
+        Natijaviy tezlik moduli $v = \sqrt{v_x^2 + v_y^2}$ formuladan $\cos^2\varphi + \sin^2\varphi = 1$ ayniyatni qo'llab keltirib chiqariladi:
+        $$v = \sqrt{(v_1 + v_2\cos\varphi)^2 + (v_2\sin\varphi)^2} = \sqrt{v_1^2 + 2v_1v_2\cos\varphi + v_2^2(\cos^2\varphi + \sin^2\varphi)} = \sqrt{v_1^2 + v_2^2 + 2v_1v_2\cos\varphi}$$
+        Yo'nalish burchagi $\theta$: $\tan\theta = \frac{v_y}{v_x} = \frac{v_2\sin\varphi}{v_1 + v_2\cos\varphi}$.<br>
+        <i>Xususiy hollar:</i> $\varphi = 0^\circ \Rightarrow v = v_1 + v_2$; $\varphi = 180^\circ \Rightarrow v = |v_1 - v_2|$; $\varphi = 90^\circ \Rightarrow v = \sqrt{v_1^2 + v_2^2}$.
+      </div>
+
+      <p style="font-weight:600; margin-top:10px;">Model 1. Sanoq sistemasi va nisbiy tezliklar ($K$, $K'$):</p>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;" id="relObsBtns">
+        <button class="m-btn active" data-obs="earth">Sanoq jismi: Yer ($K$)</button>
+        <button class="m-btn" data-obs="train">Sanoq jismi: Poyezd ($K'$)</button>
+        <button class="m-btn" data-obs="pass">Sanoq jismi: Yo'lovchi</button>
+      </div>
+      <canvas id="relCanvas" class="m-cnv" width="600" height="160"></canvas>
+      <div style="margin:6px 0;">
+        <label style="display:flex; justify-content:space-between; font-size:0.88rem;">
+          <span>$K'$ sistema (poyezd) tezligi ($v_1$):</span> <b id="v1Val">+12 m/s</b>
+        </label>
+        <input type="range" id="v1Slider" min="-20" max="20" value="12" style="width:100%;">
+      </div>
+      <div style="margin:6px 0;">
+        <label style="display:flex; justify-content:space-between; font-size:0.88rem;">
+          <span>Jismning $K'$ ga nisbatan tezligi ($v'$):</span> <b id="v2Val">+5 m/s</b>
+        </label>
+        <input type="range" id="v2Slider" min="-10" max="10" value="5" style="width:100%;">
+      </div>
+      <div id="relInfo" class="m-stat"></div>
+    </div>
+    <div class="m-box">
+      <div class="m-h">§ 3. Trayektoriya, yo'l ($l$) va ko'chish ($s$) munosabati</div>
+      <p><b>Ta'rif 4.</b> Moddiy nuqtaning fazoda chizgan uzluksiz chizig'i <b>trayektoriya</b>, shu trayektoriyaning uzunligi esa <b>bosib o'tilgan yo'l</b> ($l \ge 0$, skalyar) deyiladi.</p>
+
+      <div class="m-der">
+        <b>Yo'l va ko'chish moduli tengsizligini ($l \ge s$) keltirib chiqarish:</b><br>
+        Egri trayektoriyani $n$ ta elementar $\Delta\vec{r}_i$ ko'chishlarga ajratamiz. Har bir elementar kesma uzunligi $\Delta l_i = |\Delta\vec{r}_i|$ ga teng ($n \to \infty$ da). To'liq yo'l va natijaviy ko'chish:
+        $$l = \sum_{i=1}^{n} \Delta l_i = \sum_{i=1}^{n} |\Delta\vec{r}_i|, \qquad \vec{s} = \sum_{i=1}^{n} \Delta\vec{r}_i$$
+        Vektorlar yig'indisi uchun uchburchak tengsizligiga ko'ra $|\vec{a} + \vec{b}| \le |\vec{a}| + |\vec{b}|$. Buni $n$ ta elementar vektor uchun qo'llasak:
+        $$s = \left|\sum_{i=1}^{n} \Delta\vec{r}_i\right| \le \sum_{i=1}^{n} |\Delta\vec{r}_i| = l \quad \Rightarrow \quad l \ge s$$
+        <i>Xulosa:</i> $l = s$ tenglik faqat $\Delta\vec{r}_i$ vektorlar bir xil yo'nalishga ega bo'lganda (yo'nalish o'zgarmas to'g'ri chiziqli harakatda) o'rinli. Yopiq trayektoriyada ($M \equiv M_0$) esa $s = 0$, lekin $l > 0$.
+      </div>
+
+      <p style="font-weight:600; margin-top:10px;">Model 2. 2D koordinata tekisligida erkin trayektoriya konstruktori ($XOY$):</p>
+      <p style="font-size:0.86rem; opacity:0.85;">Koordinata tekisligida sichqoncha yoki barmoq bilan ixtiyoriy egri chiziq chizing (1 katak = 1 m):</p>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin:6px 0;">
+        <button class="m-btn m-btn-p" id="playPathBtn">▶ Jismni harakatlantirish</button>
+        <button class="m-btn" id="closePathBtn">Yopiq trayektoriya ($s = 0$)</button>
+        <button class="m-btn" id="clearPathBtn">Tozalash</button>
+      </div>
+      <canvas id="pathCanvas" class="m-cnv" width="600" height="300"></canvas>
+      <div class="m-grid" id="pathStats">
+        <div class="m-stat">Yo'l: <b>$l = 0.00\text{ m}$</b></div>
+        <div class="m-stat">Ko'chish: <b>$s = 0.00\text{ m}$</b></div>
+        <div class="m-stat">Proyeksiyalar: <b>$s_x = 0, s_y = 0$</b></div>
+        <div class="m-stat">Burchak ($OX$): <b>$\alpha = 0^\circ$</b></div>
+      </div>
+    </div>
+    <div class="m-box">
+      <div class="m-h">§ 4. Masalalar va matematik tahlil</div>
+
+      <div style="margin-bottom:12px;">
+        <b>1-daraja.</b> Moddiy nuqta $A(-2; 3)\text{ m}$ nuqtadan $B(4; 11)\text{ m}$ nuqtaga ko'chdi. Ko'chish proyeksiyalari ($s_x, s_y$), moduli ($s$) va $OX$ o'qi bilan tashkil etgan burchagini ($\alpha$) toping.<br>
+        <button class="m-btn" style="margin-top:6px;" data-sol="sol1">Yechimni ko'rish</button>
+        <div class="m-sol" id="sol1">
+          <b>1) Proyeksiyalar:</b> $s_x = x_B - x_A = 4 - (-2) = 6\text{ m}$, $\quad s_y = y_B - y_A = 11 - 3 = 8\text{ m}$.<br>
+          <b>2) Ko'chish moduli:</b> $s = \sqrt{s_x^2 + s_y^2} = \sqrt{6^2 + 8^2} = \sqrt{36 + 64} = 10\text{ m}$.<br>
+          <b>3) Yo'nalish burchagi:</b> $\tan\alpha = \frac{s_y}{s_x} = \frac{8}{6} = \frac{4}{3} \Rightarrow \alpha = \arctan\left(\frac{4}{3}\right) \approx 53.1^\circ$.
         </div>
+      </div>
 
-        <canvas id="relativityCanvas" style="width:100%; height:190px; display:block; border-radius:10px; background:#0b1221; border:1px solid var(--border);"></canvas>
-
-        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:10px; margin-top:10px;">
-          <div style="background:var(--bg-card); padding:8px 10px; border-radius:8px; border:1px solid var(--border);">
-            <div style="display:flex; justify-content:space-between; font-size:0.84rem;">
-              <span>🚄 Poyezd tezligi ($\vec{v}_1$):</span>
-              <strong id="trainSpeedLabel" style="color:var(--accent);">+12 m/s</strong>
-            </div>
-            <input type="range" id="trainSpeedSlider" min="-20" max="20" value="12" style="width:100%; margin-top:4px;">
-          </div>
-
-          <div style="background:var(--bg-card); padding:8px 10px; border-radius:8px; border:1px solid var(--border);">
-            <div style="display:flex; justify-content:space-between; font-size:0.84rem;">
-              <span>🚶 Yo'lovchi tezligi ($\vec{v}_2$):</span>
-              <strong id="walkerSpeedLabel" style="color:#10b981;">+3 m/s</strong>
-            </div>
-            <input type="range" id="walkerSpeedSlider" min="-8" max="8" value="3" style="width:100%; margin-top:4px;">
-          </div>
+      <div style="margin-bottom:12px;">
+        <b>2-daraja.</b> Qayiq tinch suvda $v_1 = 4\text{ m/s}$ tezlik bilan oqimga perpendikulyar ($\varphi = 90^\circ$) yo'nalishda suzmoqda. Oqim tezligi $v_2 = 3\text{ m/s}$ bo'lsa, qayiqning qirg'oqqa nisbatan tezligi ($v$) va og'ish burchagini ($\theta$) keltirib chiqaring.<br>
+        <button class="m-btn" style="margin-top:6px;" data-sol="sol2">Yechimni ko'rish</button>
+        <div class="m-sol" id="sol2">
+          <b>1) Kosinuslar teoremasidan ($\varphi = 90^\circ \Rightarrow \cos 90^\circ = 0$):</b><br>
+          $v = \sqrt{v_1^2 + v_2^2 + 2v_1v_2\cos 90^\circ} = \sqrt{v_1^2 + v_2^2} = \sqrt{4^2 + 3^2} = 5\text{ m/s}$.<br>
+          <b>2) Og'ish burchagi:</b> $\tan\theta = \frac{v_2}{v_1} = \frac{3}{4} = 0.75 \Rightarrow \theta \approx 36.9^\circ$.
         </div>
-
-        <div id="relativityReadout" style="margin-top:10px; padding:8px 12px; border-radius:8px; background:var(--bg-card); border-left:3px solid var(--accent); font-size:0.88rem; line-height:1.6;"></div>
-      </div>
-    </div>
-
-    <!-- 2. MODDIY NUQTA VA SANOQ SISTEMASI (CHIZMA BILAN) -->
-    <div class="content-box" style="margin-bottom:16px;">
-      <h3>2. Moddiy nuqta va Sanoq sistemasi</h3>
-      <p><strong>Moddiy nuqta</strong> — o'rganilayotgan sharoitda o'lchamlarini hisobga olmaslik mumkin bo'lgan jism. Jismning hamma qismi bir xil harakatlansa yoki bosib o'tayotgan masofasi o'z o'lchamidan juda katta bo'lsa, uni bitta nuqta deb olish hisob-kitobni osonlashtiradi.</p>
-
-      <!-- VIZUAL SVG CHIZMA -->
-      <div style="background:var(--bg-main); border:1px solid var(--border); border-radius:12px; padding:10px; margin:12px 0;">
-        <svg viewBox="0 0 600 155" style="width:100%; height:auto; display:block;">
-          <!-- Chap tomon: Moddiy nuqta (Yer orbitada) -->
-          <rect x="8" y="8" width="284" height="139" rx="10" fill="rgba(16, 185, 129, 0.08)" stroke="#10b981" stroke-width="1.5"/>
-          <text x="150" y="28" fill="#10b981" font-size="13" font-weight="bold" text-anchor="middle">✓ Moddiy nuqta deb olish mumkin</text>
-          <circle cx="95" cy="82" r="18" fill="#f59e0b"/>
-          <text x="95" y="115" fill="#cbd5e1" font-size="11" text-anchor="middle">Quyosh</text>
-          <ellipse cx="150" cy="82" rx="105" ry="34" fill="none" stroke="#64748b" stroke-dasharray="4 4"/>
-          <circle cx="255" cy="82" r="5" fill="#3b82f6"/>
-          <text x="255" y="70" fill="#93c5fd" font-size="11" text-anchor="middle">Yer</text>
-          <text x="150" y="138" fill="#94a3b8" font-size="11" text-anchor="middle">Orbita radiusi Yer o'lchamidan 23 000 marta katta</text>
-
-          <!-- O'ng tomon: Moddiy nuqta emas (Poyezd ko'prikda) -->
-          <rect x="308" y="8" width="284" height="139" rx="10" fill="rgba(239, 68, 68, 0.08)" stroke="#ef4444" stroke-width="1.5"/>
-          <text x="450" y="28" fill="#ef4444" font-size="13" font-weight="bold" text-anchor="middle">✕ Moddiy nuqta deb bo'lmaydi</text>
-          <line x1="330" y1="95" x2="570" y2="95" stroke="#94a3b8" stroke-width="4"/>
-          <line x1="380" y1="95" x2="380" y2="120" stroke="#64748b" stroke-width="4"/>
-          <line x1="520" y1="95" x2="520" y2="120" stroke="#64748b" stroke-width="4"/>
-          <rect x="355" y="73" width="110" height="18" rx="4" fill="#3b82f6"/>
-          <text x="410" y="65" fill="#93c5fd" font-size="11" text-anchor="middle">Poyezd uzunligi L₁</text>
-          <text x="450" y="138" fill="#94a3b8" font-size="11" text-anchor="middle">Poyezd uzunligi ko'prik uzunligi L₂ bilan tenglashadi</text>
-        </svg>
       </div>
 
-      <p><strong>Sanoq sistemasi</strong> — jismning vaziyatini aniq belgilash uchun tanlangan uchta narsa birligi:</p>
-      <div class="formula-box">
-        $$\text{Sanoq sistemasi} = \text{Sanoq jismi} + \text{Koordinatalar sistemasi } (x, y, z) + \text{Soat } (t)$$
-      </div>
-    </div>
-    <!-- 3. TRAEKTORIYA, YO'L VA KO'CHISHNING MATEMATIK ASOSLARI -->
-    <div class="content-box" style="margin-bottom:16px;">
-      <h3>3. Traektoriya, Yo'l va Ko'chish: Fizika va Matematika</h3>
-
-      <p><strong>Traektoriya</strong> — harakatlanayotgan nuqtaning fazoda qoldirgan izi (chizig'i). Agar jism koordinatalari vaqtga bog'liq holda $x(t)$ va $y(t)$ tenglamalar bilan berilsa, ular orasidan $t$ vaqtni yo'qotib, $y = f(x)$ ko'rinishidagi <em>traektoriya tenglamasini</em> olamiz.</p>
-      
-      <p style="margin-top:8px;"><strong>Hayotiy misol (1-sinf o'quvchisidan shaxmatchigacha):</strong></p>
-      <ul style="margin:6px 0 12px 20px; color:var(--text-muted); line-height:1.7;">
-        <li><strong>Avtomobil spidometri (odometri):</strong> Mashina Toshkentdan Samarqandga borib, yana Toshkentga qaytib keldi. Spidometr ko'rsatkichi $600\text{ km}$ ga oshdi — bu <strong>bosib o'tilgan yo'l ($l = 600\text{ km}$)</strong>. Lekin mashina yana o'z joyiga qaytib kelgani uchun uning boshlang'ich va oxirgi vaziyati orasidagi masofa nolga teng — bu <strong>ko'chish ($s = 0$)</strong>.</li>
-        <li><strong>Shaxmat taxtasi:</strong> Ot yurish qilganda 2 katak oldinga va 1 katak yonga siljiydi. Bosib o'tgan kataklar yig'indisi $l = 2 + 1 = 3$ birlik, boshlang'ich va oxirgi katak markazlari orasidagi to'g'ri masofa (ko'chish) esa $s = \sqrt{2^2 + 1^2} = \sqrt{5} \approx 2{,}24$ birlik bo'ladi.</li>
-      </ul>
-
-      <!-- MATEMATIK KELTIRIB CHIQARISH BLOKI -->
-      <div class="formula-box" style="text-align:left; line-height:1.9;">
-        <strong>1-holat. To'g'ri chiziqli harakat ($Ox$ o'qi bo'ylab):</strong><br>
-        Jism $x_1$ nuqtadan $x_2$ nuqtaga ko'chsa, ko'chish proyeksiyasi: $s_x = x_2 - x_1$.<br>
-        • Agar $x_2 > x_1$ bo'lsa, $s_x > 0$ (jism $Ox$ o'qi yo'nalishida harakatlangan).<br>
-        • Agar $x_2 < x_1$ bo'lsa, $s_x < 0$ (jism $Ox$ o'qiga qarama-qarshi harakatlangan).<br>
-        Ko'chish moduli: $s = |x_2 - x_1|$.
-      </div>
-
-      <div class="formula-box" style="text-align:left; line-height:1.9;">
-        <strong>2-holat. Tekislikda harakat ($Oxy$ koordinatalar sistemasi):</strong><br>
-        Boshlang'ich nuqta $A(x_1; y_1)$ va oxirgi nuqta $B(x_2; y_2)$ berilgan bo'lsin.<br>
-        1) Ko'chish vektorining o'qlardagi proyeksiyalari: $s_x = x_2 - x_1$ &nbsp;va&nbsp; $s_y = y_2 - y_1$.<br>
-        2) Katetlari $s_x$ va $s_y$ bo'lgan to'g'ri burchakli uchburchakdan Pifagor teoremasi bo'yicha:<br>
-        $$s = \sqrt{s_x^2 + s_y^2} = \sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$$
-        3) Ko'chish vektorining $Ox$ o'qi bilan tashkil qilgan $\varphi$ burchagi: $\tan\varphi = \frac{s_y}{s_x}$, &nbsp; $\cos\varphi = \frac{s_x}{s}$, &nbsp; $\sin\varphi = \frac{s_y}{s}$.
-      </div>
-
-      <div class="formula-box" style="text-align:left; line-height:1.9;">
-        <strong>3-holat. Ikki ketma-ket ko'chishni qo'shish (Kosinuslar teoremasi):</strong><br>
-        Jism avval $\vec{s}_1$ masofaga, so'ngra yo'nalishini $\alpha$ burchakka burib $\vec{s}_2$ masofaga ko'chdi. Uchburchaklarning kosinuslar teoremasiga ko'ra natijaviy ko'chish moduli:<br>
-        $$s = \sqrt{s_1^2 + s_2^2 + 2 s_1 s_2 \cos\alpha}$$
-        • Bir yo'nalishda ($\alpha = 0^\circ, \cos 0^\circ = 1$): $s = s_1 + s_2$ (maksimal ko'chish, $s = l$).<br>
-        • Qarama-qarshi yo'nalishda ($\alpha = 180^\circ, \cos 180^\circ = -1$): $s = |s_1 - s_2|$ (minimal ko'chish).<br>
-        • To'g'ri burchak ostida ($\alpha = 90^\circ, \cos 90^\circ = 0$): $s = \sqrt{s_1^2 + s_2^2}$.
-      </div>
-    </div>
-
-    <!-- 4. YANGILANGAN INTERAKTIV: TRAEKTORIYA VA KO'CHISH SIMULYATORI -->
-    <div class="content-box" style="margin-bottom:16px;">
-      <h3>4. Interaktiv tajriba: Yo'l va Ko'chishni o'zingiz yasang</h3>
-      <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:10px;">
-        <strong>Qo'llanma:</strong> Koordinata tekisligidagi nuqtalarni barmoq bilan ushlab xohlagan joyga sudrang, kerak bo'lsa <strong>"+ Nuqta qo'shish"</strong> tugmasi bilan murakkab yo'l yasang va <strong>"▶ Jismni yurgizish"</strong> tugmasini bosing!
-      </p>
-
-      <div style="background:var(--bg-main); border:1px solid var(--border); border-radius:12px; padding:10px;">
-        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
-          <button class="back-btn" id="playPathBtn" style="background:#10b981; color:#fff; font-size:0.84rem;">▶ Jismni yurgizish</button>
-          <button class="back-btn" id="addPointBtn" style="font-size:0.84rem;">➕ Nuqta qo'shish</button>
-          <button class="back-btn" id="closedPathBtn" style="font-size:0.84rem;">🔁 Yopiq yo'l ($s=0$)</button>
-          <button class="back-btn" id="resetPathBtn" style="font-size:0.84rem;">🔄 Tozalash</button>
+      <div style="margin-bottom:12px;">
+        <b>3-daraja.</b> Radiusi $R$ bo'lgan aylana bo'ylab harakatlanayotgan moddiy nuqta markaziy burchagi $\varphi$ ga teng yoyni bosib o'tdi. Bosib o'tilgan yo'l ($l$) va ko'chish moduli ($s$) formulasini keltirib chiqaring hamda $R = 10\text{ m}$, $\varphi = 120^\circ$ uchun hisoblang.<br>
+        <button class="m-btn" style="margin-top:6px;" data-sol="sol3">Yechimni ko'rish</button>
+        <div class="m-sol" id="sol3">
+          <b>1) Yo'l formulasi:</b> Yoy uzunligi markaziy burchakning radian o'lchoviga proporsional: $l = R\varphi_{\text{rad}} = \frac{\pi R \varphi^\circ}{180^\circ}$.<br>
+          <b>2) Ko'chish formulasi:</b> Yon tomonlari $R$ va uchidagi burchagi $\varphi$ bo'lgan teng yonli uchburchak asosini kosinuslar teoremasidan topamiz:<br>
+          $s = \sqrt{R^2 + R^2 - 2R^2\cos\varphi} = R\sqrt{2(1 - \cos\varphi)} = R\sqrt{2 \cdot 2\sin^2\frac{\varphi}{2}} = 2R\sin\frac{\varphi}{2}$.<br>
+          <b>3) Hisoblash ($R = 10\text{ m}, \varphi = 120^\circ$):</b><br>
+          $l = \frac{\pi \cdot 10 \cdot 120^\circ}{180^\circ} = \frac{20\pi}{3} \approx 20.94\text{ m}$, $\quad s = 2 \cdot 10 \cdot \sin 60^\circ = 20 \cdot \frac{\sqrt{3}}{2} = 10\sqrt{3} \approx 17.32\text{ m}$.
         </div>
-
-        <canvas id="vectorCanvas" style="width:100%; height:260px; display:block; border-radius:10px; background:#0b1221; border:1px solid var(--border); touch-action:none; cursor:grab;"></canvas>
-
-        <div id="vectorMathReadout" style="margin-top:10px; padding:10px 12px; border-radius:8px; background:var(--bg-card); border-left:3px solid #10b981; font-size:0.88rem; line-height:1.7;"></div>
-      </div>
-    </div>
-    <!-- 5. TEZKOR MANTIQIY SAVOL-JAVOBLAR -->
-    <div class="content-box" style="margin-bottom:16px;">
-      <h3>5. Tezkor savol-javob: Mantiqiy tahlil</h3>
-      <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:10px;">Savol ustiga bosing va javobini tekshiring:</p>
-
-      <details style="background:var(--bg-main); border:1px solid var(--border); border-radius:10px; padding:10px 14px; margin-bottom:8px; cursor:pointer;">
-        <summary style="font-weight:600; color:var(--accent);">1. Jism harakatda bo'lsa-yu, lekin ko'chishi nolga teng bo'lishi mumkinmi?</summary>
-        <p style="margin-top:8px; font-size:0.92rem;"><strong>Ha, albatta.</strong> Agar jism harakatni boshlagan nuqtasiga qaytib kelsa (yopiq traektoriya, masalan, Yerning Quyosh atrofida 1 yillik aylanishi yoki stadion yugurish yo'lagidan 1 marta to'liq aylanib chiqish), boshlang'ich va oxirgi koordinatalar ustma-ust tushadi ($x_2 = x_1, y_2 = y_1$). Natijada $s = 0$, ammo bosib o'tilgan yo'l $l > 0$ bo'ladi.</p>
-      </details>
-
-      <details style="background:var(--bg-main); border:1px solid var(--border); border-radius:10px; padding:10px 14px; margin-bottom:8px; cursor:pointer;">
-        <summary style="font-weight:600; color:var(--accent);">2. Harakatlanayotgan jismning bosib o'tgan yo'li nolga teng bo'lishi mumkinmi?</summary>
-        <p style="margin-top:8px; font-size:0.92rem;"><strong>Yo'q, hech qachon.</strong> Tanlangan sanoq sistemasida jism biror masofaga siljigan bo'lsa, traektoriya uzunligi musbat ($l > 0$) bo'ladi. Yo'l faqat jism shu sanoq sistemasida mutlaqo tinch turgandagina $l = 0$ ga teng.</p>
-      </details>
-
-      <details style="background:var(--bg-main); border:1px solid var(--border); border-radius:10px; padding:10px 14px; margin-bottom:8px; cursor:pointer;">
-        <summary style="font-weight:600; color:var(--accent);">3. Nima uchun uchish-qo'nish maydoniga yaqinlashayotgan samolyotni moddiy nuqta deb bo'lmaydi?</summary>
-        <p style="margin-top:8px; font-size:0.92rem;">Chunki samolyotning uzunligi ($40\text{–}70\text{ m}$) va qanot kengligi qo'nish yo'lagining eni hamda g'ildiraklarning yerga tegish burchagini hisoblashda hal qiluvchi ahamiyatga ega. Ammo Toshkentdan Londonga uchish vaqtini hisoblaganda samolyot o'lchami $5\,300\text{ km}$ masofaga nisbatan juda kichik — bu holda u moddiy nuqta.</p>
-      </details>
-
-      <details style="background:var(--bg-main); border:1px solid var(--border); border-radius:10px; padding:10px 14px; cursor:pointer;">
-        <summary style="font-weight:600; color:var(--accent);">4. Ko'chish proyeksiyasi manfiy bo'lishi mumkinmi? Buning fizik ma'nosi nima?</summary>
-        <p style="margin-top:8px; font-size:0.92rem;"><strong>Ha, mumkin.</strong> Agar jism tanlangan koordinata o'qining musbat yo'nalishiga qarama-qarshi tomonga harakatlansa ($x_2 < x_1$), ko'chish proyeksiyasi $s_x = x_2 - x_1 < 0$ (manfiy) chiqadi. Ammo ko'chishning moduli ($s$) va bosib o'tilgan yo'l ($l$) doimo musbat yoki nolga teng.</p>
-      </details>
-    </div>
-
-    <!-- 6. MASALALAR (OSONDAN QIYINGA — 4 DARAJADA) -->
-    <div class="content-box" style="margin-bottom:16px;">
-      <h3>6. Masalalar: Osondan qiyinga (4 darajada)</h3>
-
-      <div style="background:var(--bg-main); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;">
-        <span style="background:#10b981; color:#fff; padding:2px 8px; border-radius:6px; font-size:0.78rem; font-weight:700;">1-daraja • Oson</span>
-        <p style="margin-top:6px;"><strong>Masala:</strong> Koptok $3\text{ m}$ balandlikdan vertikal pastga tashlandi va yerga urilib, $1\text{ m}$ balandlikka sakrab chiqdi, shu yerda ushlab olindi. Koptokning bosib o'tgan yo'lini ($l$) va ko'chish modulini ($s$) toping.</p>
-        <details style="margin-top:6px; cursor:pointer;">
-          <summary style="color:var(--accent); font-weight:600;">Yechimni ko'rish</summary>
-          <p style="margin-top:6px; font-size:0.9rem;">
-            • <strong>Yo'l:</strong> $l = 3 + 1 = 4\text{ m}$.<br>
-            • <strong>Ko'chish:</strong> $s = |y_2 - y_1| = |1 - 3| = 2\text{ m}$.
-          </p>
-        </details>
       </div>
 
-      <div style="background:var(--bg-main); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;">
-        <span style="background:#3b82f6; color:#fff; padding:2px 8px; border-radius:6px; font-size:0.78rem; font-weight:700;">2-daraja • O'rta</span>
-        <p style="margin-top:6px;"><strong>Masala:</strong> Sayyoh avval sharqqa tomon $600\text{ m}$, so'ngra shimolga burilib $800\text{ m}$ yurdi. Sayyohning bosib o'tgan yo'li ko'chish modulidan necha metrga ortiq?</p>
-        <details style="margin-top:6px; cursor:pointer;">
-          <summary style="color:var(--accent); font-weight:600;">Yechimni ko'rish</summary>
-          <p style="margin-top:6px; font-size:0.9rem;">
-            • <strong>Yo'l:</strong> $l = 600 + 800 = 1\,400\text{ m}$.<br>
-            • <strong>Ko'chish:</strong> $s = \sqrt{600^2 + 800^2} = 1\,000\text{ m}$.<br>
-            • <strong>Farq:</strong> $l - s = 1\,400 - 1\,000 = 400\text{ m}$.
-          </p>
-        </details>
-      </div>
-
-      <div style="background:var(--bg-main); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;">
-        <span style="background:#f59e0b; color:#fff; padding:2px 8px; border-radius:6px; font-size:0.78rem; font-weight:700;">3-daraja • Murakkab</span>
-        <p style="margin-top:6px;"><strong>Masala:</strong> Moddiy nuqta radiusi $R = 10\text{ m}$ bo'lgan aylana bo'ylab harakatlanib, aylananing to'rtdan bir qismini ($90^\circ$ yoyni) bosib o'tdi. Nuqtaning bosib o'tgan yo'li va ko'chish modulini toping.</p>
-        <details style="margin-top:6px; cursor:pointer;">
-          <summary style="color:var(--accent); font-weight:600;">Matematik yechimni ko'rish</summary>
-          <p style="margin-top:6px; font-size:0.9rem;">
-            • <strong>Yo'l:</strong> $l = \frac{2\pi R}{4} = \frac{\pi R}{2} \approx 15{,}7\text{ m}$.<br>
-            • <strong>Ko'chish:</strong> $s = \sqrt{R^2 + R^2} = R\sqrt{2} \approx 14{,}1\text{ m}$.
-          </p>
-        </details>
-      </div>
-
-      <div style="background:var(--bg-main); border:1px solid var(--border); border-radius:12px; padding:12px;">
-        <span style="background:#ef4444; color:#fff; padding:2px 8px; border-radius:6px; font-size:0.78rem; font-weight:700;">4-daraja • Chuqurlashtirilgan</span>
-        <p style="margin-top:6px;"><strong>Masala:</strong> Radiusi $R = 2\text{ m}$ bo'lgan g'ildirak gorizontal yo'lda sirpanmasdan yarim aylanish ($180^\circ$) qildi. G'ildirakning dastlab yerga tegib turgan $A$ nuqtasining ko'chish modulini ($s$) toping.</p>
-        <details style="margin-top:6px; cursor:pointer;">
-          <summary style="color:var(--accent); font-weight:600;">Matematik yechimni ko'rish</summary>
-          <p style="margin-top:6px; font-size:0.9rem;">
-            • Gorizontal siljish: $s_x = \pi R$, vertikal siljish: $s_y = 2R$.<br>
-            • Ko'chish moduli: $s = \sqrt{(\pi R)^2 + (2R)^2} = R\sqrt{\pi^2 + 4} \approx 7{,}45\text{ m}$.
-          </p>
-        </details>
+      <div>
+        <b>4-daraja.</b> Radiusi $R = 2\text{ m}$ bo'lgan g'ildirak gorizontal tekislikda sirpanmasdan yarim aylanish ($\varphi = \pi$) qildi. G'ildirakning yerga tegib turgan $A$ nuqtasi ko'chishining modulini ($s_A$) keltirib chiqaring.<br>
+        <button class="m-btn" style="margin-top:6px;" data-sol="sol4">Yechimni ko'rish</button>
+        <div class="m-sol" id="sol4">
+          <b>1) Gorizontal siljish ($s_x$):</b> Sirpanmasdan yarim aylanishda g'ildirak markazi yarim aylana uzunligiga teng masofaga siljiydi: $s_x = \pi R$.<br>
+          <b>2) Vertikal siljish ($s_y$):</b> Eng pastki nuqta eng yuqori nuqtaga ko'tariladi, demak vertikal ko'chish diametrga teng: $s_y = 2R$.<br>
+          <b>3) Natijaviy ko'chish:</b> $s_A = \sqrt{s_x^2 + s_y^2} = \sqrt{(\pi R)^2 + (2R)^2} = R\sqrt{\pi^2 + 4}$.<br>
+          $R = 2\text{ m}$ da: $s_A = 2\sqrt{9.87 + 4} = 2\sqrt{13.87} \approx 7.45\text{ m}$.
+        </div>
       </div>
     </div>
 
-    <!-- 7. INTERAKTIV TESTLAR (8 TA SAVOL) -->
-    <div class="content-box" style="margin-bottom:16px;">
-      <h3>7. Bilimingizni tekshiring: Test savollari</h3>
-      <div id="topicQuizBox"></div>
-      <button class="back-btn" id="checkTopicQuizBtn" style="margin-top:12px; background:var(--accent); color:#fff;">Natijani tekshirish</button>
-      <div id="topicQuizResult" style="margin-top:10px; font-weight:700;"></div>
-    </div>
-
-    <!-- 8. FOYDALANILGAN ADABIYOTLAR -->
-    <div class="content-box">
-      <h3>8. Foydalanilgan adabiyotlar</h3>
-      <ul style="margin-left:18px; color:var(--text-muted); font-size:0.9rem; line-height:1.8;">
-        <li><strong>Qodirov O., Boydedayev A. va b.</strong> — <em>Fizika (Akademik litsey va kasb-hunar kollejlari uchun darslik)</em>, I qism: Mexanika, Toshkent.</li>
-        <li><strong>Turdiyev N.Sh.</strong> — <em>Fizika 6–9-sinf darsliklari</em>, O'zbekiston Respublikasi Xalq ta'limi vazirligi nashri.</li>
-        <li><strong>Halliday D., Resnick R., Walker J.</strong> — <em>Fundamentals of Physics (10th Edition)</em>, Chapter 2 & Chapter 4.</li>
-        <li><strong>Kalashnikov S.G., Lansberg G.S.</strong> — <em>Elementar fizika kursi</em>, I tom: Mexanika.</li>
-      </ul>
+    <div class="m-box">
+      <div class="m-h">§ 5. Nazorat savollari</div>
+      <div id="quizBox"></div>
     </div>
   `,
-  onRender(container) {
-    /* 1-INTERAKTIV: TELEFONGA MOSLASHUVCHAN POYEZD VA KUZATUVCHI */
-    const relCanvas = container.querySelector("#relativityCanvas");
-    const rCtx = relCanvas.getContext("2d");
-    const trainSlider = container.querySelector("#trainSpeedSlider");
-    const walkerSlider = container.querySelector("#walkerSpeedSlider");
-    const trainLabel = container.querySelector("#trainSpeedLabel");
-    const walkerLabel = container.querySelector("#walkerSpeedLabel");
-    const relReadout = container.querySelector("#relativityReadout");
-    const frameBtns = container.querySelectorAll(".frame-btn");
-
-    let activeFrame = "ground";
-    let vTrain = 12;
-    let vWalkerRel = 3;
-    let xTrainWorld = 0;
-    let xWalkerRatio = 0.25; // Vagon ichidagi nisbiy o'rni (0.12 dan 0.88 gacha)
-
-    frameBtns.forEach(btn => {
+  onRender(root) {
+    // 1. Yechim tugmalari
+    root.querySelectorAll("[data-sol]").forEach(btn => {
       btn.addEventListener("click", () => {
-        activeFrame = btn.getAttribute("data-frame");
-        frameBtns.forEach(b => {
-          b.style.background = "var(--bg-card)";
-          b.style.color = "var(--accent)";
-        });
-        btn.style.background = "var(--accent)";
-        btn.style.color = "#fff";
+        const box = root.querySelector("#" + btn.getAttribute("data-sol"));
+        box.classList.toggle("open");
+        btn.textContent = box.classList.contains("open") ? "Yechimni yashirish" : "Yechimni ko'rish";
       });
     });
 
-    trainSlider.addEventListener("input", () => {
-      vTrain = Number(trainSlider.value);
-      trainLabel.textContent = (vTrain >= 0 ? "+" : "") + vTrain + " m/s";
-    });
+    // 2. MODEL 1: Nisbiy tezliklar (K va K')
+    const relCnv = root.querySelector("#relCanvas");
+    const rCtx = relCnv.getContext("2d");
+    let obs = "earth";
+    let v1 = 12, v2 = 5;
+    let xTrain = 200, xPass = 60, xTree = 0;
 
-    walkerSlider.addEventListener("input", () => {
-      vWalkerRel = Number(walkerSlider.value);
-      walkerLabel.textContent = (vWalkerRel >= 0 ? "+" : "") + vWalkerRel + " m/s";
-    });
+    const v1S = root.querySelector("#v1Slider");
+    const v2S = root.querySelector("#v2Slider");
+    const v1Val = root.querySelector("#v1Val");
+    const v2Val = root.querySelector("#v2Val");
+    const relInfo = root.querySelector("#relInfo");
 
-    function drawMiniArrow(ctx, x, y, vx, color) {
-      if (Math.abs(vx) < 0.5) return;
-      const len = Math.max(-45, Math.min(45, vx * 2.2));
-      const x2 = x + len;
-      ctx.strokeStyle = color;
-      ctx.fillStyle = color;
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x2, y);
-      ctx.stroke();
-
-      const dir = len > 0 ? 1 : -1;
-      ctx.beginPath();
-      ctx.moveTo(x2, y);
-      ctx.lineTo(x2 - 7 * dir, y - 4);
-      ctx.lineTo(x2 - 7 * dir, y + 4);
-      ctx.closePath();
-      ctx.fill();
+    function updateRelInfo() {
+      v1Val.textContent = (v1 >= 0 ? "+" : "") + v1 + " m/s";
+      v2Val.textContent = (v2 >= 0 ? "+" : "") + v2 + " m/s";
+      const vEarth = v1 + v2;
+      if (obs === "earth") {
+        relInfo.innerHTML = `<b>Sanoq jismi — Yer ($K$):</b> $v_{\\text{yer}} = 0$, $v_{K'} = ${v1}\\text{ m/s}$, $v_{\\text{jism}} = v_1 + v' = ${vEarth}\\text{ m/s}$.`;
+      } else if (obs === "train") {
+        relInfo.innerHTML = `<b>Sanoq jismi — Poyezd ($K'$):</b> $v_{\\text{yer}} = ${-v1}\\text{ m/s}$, $v_{K'} = 0$, $v_{\\text{jism}} = v' = ${v2}\\text{ m/s}$.`;
+      } else {
+        relInfo.innerHTML = `<b>Sanoq jismi — Yo'lovchi:</b> $v_{\\text{yer}} = ${-vEarth}\\text{ m/s}$, $v_{K'} = ${-v2}\\text{ m/s}$, $v_{\\text{jism}} = 0$.`;
+      }
     }
 
-    function drawRelativity() {
-      if (!document.body.contains(relCanvas)) return;
-      const w = relCanvas.clientWidth || 340;
-      const h = relCanvas.clientHeight || 190;
-      if (relCanvas.width !== w) relCanvas.width = w;
-      if (relCanvas.height !== h) relCanvas.height = h;
+    root.querySelectorAll("#relObsBtns .m-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        root.querySelectorAll("#relObsBtns .m-btn").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        obs = b.getAttribute("data-obs");
+        updateRelInfo();
+      });
+    });
 
-      // Vagon uzunligi ekran eniga qarab moslashadi (hech qachon ekrandan chiqmaydi)
-      const trainLen = Math.max(120, Math.min(210, w * 0.46));
+    v1S.addEventListener("input", () => { v1 = Number(v1S.value); updateRelInfo(); });
+    v2S.addEventListener("input", () => { v2 = Number(v2S.value); updateRelInfo(); });
+    updateRelInfo();
 
-      xTrainWorld += vTrain * 0.09;
-      xWalkerRatio += (vWalkerRel * 0.09) / trainLen;
-      if (xWalkerRatio > 0.85) xWalkerRatio = 0.15;
-      if (xWalkerRatio < 0.15) xWalkerRatio = 0.85;
+    function drawArrow(ctx, x, y, dx, color) {
+      if (Math.abs(dx) < 2) return;
+      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dx, y); ctx.stroke();
+      const s = dx > 0 ? 1 : -1;
+      ctx.beginPath(); ctx.moveTo(x + dx, y);
+      ctx.lineTo(x + dx - 7 * s, y - 4); ctx.lineTo(x + dx - 7 * s, y + 4); ctx.fill();
+    }
 
-      const xWalkerWorld = xTrainWorld + xWalkerRatio * trainLen;
-
-      // Kamera markazi
-      let camX = 0;
-      if (activeFrame === "train") camX = xTrainWorld + trainLen * 0.5 - w * 0.5;
-      else if (activeFrame === "walker") camX = xWalkerWorld - w * 0.5;
-      else camX = xTrainWorld + trainLen * 0.5 - w * 0.5;
-
+    let animId1;
+    function loopRel() {
+      if (!document.body.contains(relCnv)) return;
+      const w = relCnv.width, h = relCnv.height;
       rCtx.clearRect(0, 0, w, h);
 
-      // Rels chizig'i
-      rCtx.strokeStyle = "#334155";
-      rCtx.lineWidth = 3;
-      rCtx.beginPath();
-      rCtx.moveTo(0, 152);
-      rCtx.lineTo(w, 152);
-      rCtx.stroke();
-
-      // Yerdagi ustunlar va daraxtlar
-      const step = Math.max(95, w * 0.35);
-      const firstObj = Math.floor((camX - step) / step) * step;
-      for (let gx = firstObj; gx < camX + w + step; gx += step) {
-        const sx = gx - camX;
-        rCtx.fillStyle = "#1e293b";
-        rCtx.fillRect(sx - 2, 118, 4, 34);
-        rCtx.fillStyle = "#10b981";
-        rCtx.beginPath();
-        rCtx.arc(sx, 112, 12, 0, Math.PI * 2);
-        rCtx.fill();
+      const vEarth = v1 + v2;
+      const dt = 0.04;
+      if (obs === "earth") {
+        xTrain = (xTrain + v1 * dt * 15 + w) % w;
+        xPass = (xPass + v2 * dt * 15 + 180) % 180;
+      } else if (obs === "train") {
+        xTree = (xTree - v1 * dt * 15 + w) % w;
+        xPass = (xPass + v2 * dt * 15 + 180) % 180;
+      } else {
+        xTree = (xTree - vEarth * dt * 15 + w) % w;
+        xTrain = (xTrain - v2 * dt * 15 + w) % w;
       }
 
-      // Perrondagi kuzatuvchi
-      const obsWorld = Math.round(xTrainWorld / (step * 3)) * (step * 3) + step;
-      const obsX = obsWorld - camX;
-      rCtx.font = "22px sans-serif";
-      rCtx.fillText("🧍", obsX - 10, 148);
-      rCtx.fillStyle = "#94a3b8";
-      rCtx.font = "11px sans-serif";
-      rCtx.fillText("Yer", obsX - 8, 170);
-
-      // Poyezd vagoni
-      const tScreenX = xTrainWorld - camX;
-      rCtx.fillStyle = "rgba(59, 130, 246, 0.22)";
-      rCtx.strokeStyle = "#3b82f6";
-      rCtx.lineWidth = 2;
-      rCtx.beginPath();
-      rCtx.roundRect(tScreenX, 82, trainLen, 58, 8);
-      rCtx.fill();
-      rCtx.stroke();
-
-      // Vagon g'ildiraklari
-      rCtx.fillStyle = "#64748b";
-      rCtx.beginPath();
-      rCtx.arc(tScreenX + 24, 146, 5, 0, Math.PI * 2);
-      rCtx.arc(tScreenX + trainLen - 24, 146, 5, 0, Math.PI * 2);
-      rCtx.fill();
-
-      // Vagon ichidagi yo'lovchi
-      const wScreenX = xWalkerWorld - camX;
-      rCtx.font = "22px sans-serif";
-      rCtx.fillText("🚶", wScreenX - 11, 132);
-
-      // Nisbiy tezliklar va vektor strelkalari
-      const vGroundRel = activeFrame === "ground" ? 0 : (activeFrame === "train" ? -vTrain : -(vTrain + vWalkerRel));
-      const vTrainRel = activeFrame === "ground" ? vTrain : (activeFrame === "train" ? 0 : -vWalkerRel);
-      const vPersonRel = activeFrame === "ground" ? (vTrain + vWalkerRel) : (activeFrame === "train" ? vWalkerRel : 0);
-
-      drawMiniArrow(rCtx, tScreenX + trainLen * 0.5, 68, vTrainRel, "#3b82f6");
-      drawMiniArrow(rCtx, wScreenX, 102, vPersonRel, "#10b981");
-
-      relReadout.innerHTML =
-        "<strong>Tanlangan kuzatuvchi uchun tezliklar:</strong><br>" +
-        "🌍 Yer: <strong>" + vGroundRel + " m/s</strong> &nbsp;|&nbsp; " +
-        "🚄 Poyezd: <strong style='color:#3b82f6;'>" + vTrainRel + " m/s</strong> &nbsp;|&nbsp; " +
-        "🚶 Yo'lovchi: <strong style='color:#10b981;'>" + vPersonRel + " m/s</strong>";
-
-      requestAnimationFrame(drawRelativity);
-    }
-    requestAnimationFrame(drawRelativity);
-    /* 2-INTERAKTIV: KO'P NUQTALI VA ANIMATSIYALI YO'L VA KO'CHISH SIMULYATORI */
-    const vecCanvas = container.querySelector("#vectorCanvas");
-    const vCtx = vecCanvas.getContext("2d");
-    const vecReadout = container.querySelector("#vectorMathReadout");
-
-    const colors = ["#3b82f6", "#f59e0b", "#a855f7", "#ec4899", "#06b6d4", "#10b981"];
-    let pathPts = [
-      { x: -4, y: -2 },
-      { x: -1, y: 3 },
-      { x: 3, y: 1 }
-    ];
-    let draggingIdx = -1;
-    let animProgress = 0; // 0 dan totalLength gacha
-    let isAnimating = false;
-
-    function getSegLengths() {
-      const segs = [];
-      let total = 0;
-      for (let i = 0; i < pathPts.length - 1; i++) {
-        const d = Math.hypot(pathPts[i + 1].x - pathPts[i].x, pathPts[i + 1].y - pathPts[i].y);
-        segs.push(d);
-        total += d;
+      // Yer chizig'i va ustunlar
+      rCtx.strokeStyle = "#475569"; rCtx.lineWidth = 2;
+      rCtx.beginPath(); rCtx.moveTo(0, 132); rCtx.lineTo(w, 132); rCtx.stroke();
+      for (let i = 0; i < 4; i++) {
+        const tx = (xTree + i * 160) % w;
+        rCtx.fillStyle = "#10b981"; rCtx.fillRect(tx - 2, 108, 4, 24);
+        rCtx.beginPath(); rCtx.arc(tx, 104, 11, 0, Math.PI * 2); rCtx.fill();
       }
-      return { segs, total };
+
+      // K' (Vagon)
+      const trainX = obs === "earth" ? xTrain : (obs === "train" ? 200 : xTrain);
+      rCtx.strokeStyle = "#38bdf8"; rCtx.lineWidth = 2.5;
+      rCtx.strokeRect(trainX, 62, 190, 62);
+      rCtx.fillStyle = "rgba(56,189,248,0.12)"; rCtx.fillRect(trainX, 62, 190, 62);
+      const relTrainV = obs === "earth" ? v1 : (obs === "train" ? 0 : -v2);
+      drawArrow(rCtx, trainX + 95, 50, relTrainV * 3, "#38bdf8");
+
+      // Jism (Yo'lovchi)
+      const px = trainX + 10 + xPass;
+      rCtx.fillStyle = "#f59e0b";
+      rCtx.beginPath(); rCtx.arc(px, 95, 6, 0, Math.PI * 2); rCtx.fill();
+      rCtx.fillRect(px - 3, 102, 6, 18);
+      const relPassV = obs === "earth" ? vEarth : (obs === "train" ? v2 : 0);
+      drawArrow(rCtx, px, 82, relPassV * 3, "#f59e0b");
+
+      animId1 = requestAnimationFrame(loopRel);
     }
+    loopRel();
+    // 3. MODEL 2: 2D Erkin trayektoriya konstruktori
+    const pCnv = root.querySelector("#pathCanvas");
+    const pCtx = pCnv.getContext("2d");
+    const pStats = root.querySelector("#pathStats");
+    let pts = [];
+    let drawing = false;
+    let animProg = -1;
+    const GRID = 30; // 30 px = 1 m
 
-    container.querySelector("#addPointBtn").addEventListener("click", () => {
-      if (pathPts.length >= 6) return;
-      isAnimating = false;
-      const last = pathPts[pathPts.length - 1];
-      const nx = last.x >= 2 ? last.x - 3 : last.x + 2;
-      const ny = last.y >= 1 ? last.y - 3 : last.y + 2;
-      pathPts.push({ x: nx, y: ny });
-      animProgress = getSegLengths().total;
-      renderVectorLab();
-    });
-
-    container.querySelector("#closedPathBtn").addEventListener("click", () => {
-      isAnimating = false;
-      pathPts = [
-        { x: -3, y: -2 },
-        { x: 0, y: 3 },
-        { x: 3, y: -1 },
-        { x: -3, y: -2 }
-      ];
-      animProgress = getSegLengths().total;
-      renderVectorLab();
-    });
-
-    container.querySelector("#resetPathBtn").addEventListener("click", () => {
-      isAnimating = false;
-      pathPts = [
-        { x: -4, y: -2 },
-        { x: -1, y: 3 },
-        { x: 3, y: 1 }
-      ];
-      animProgress = getSegLengths().total;
-      renderVectorLab();
-    });
-
-    container.querySelector("#playPathBtn").addEventListener("click", () => {
-      animProgress = 0;
-      isAnimating = true;
-      runPathAnim();
-    });
-
-    function runPathAnim() {
-      if (!isAnimating || !document.body.contains(vecCanvas)) return;
-      const { total } = getSegLengths();
-      animProgress += Math.max(0.06, total * 0.015);
-      if (animProgress >= total) {
-        animProgress = total;
-        isAnimating = false;
-      }
-      renderVectorLab();
-      if (isAnimating) requestAnimationFrame(runPathAnim);
-    }
-
-    function toPixel(gx, gy, w, h) {
-      const scale = Math.min(w, h) / 10.5;
-      return { px: w / 2 + gx * scale, py: h / 2 - gy * scale, scale };
-    }
-
-    function toGrid(px, py, w, h) {
-      const scale = Math.min(w, h) / 10.5;
+    function getPos(e) {
+      const rect = pCnv.getBoundingClientRect();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
       return {
-        gx: Math.max(-5, Math.min(5, Math.round((px - w / 2) / scale))),
-        gy: Math.max(-4, Math.min(4, Math.round((h / 2 - py) / scale)))
+        x: (cx - rect.left) * (pCnv.width / rect.width),
+        y: (cy - rect.top) * (pCnv.height / rect.height)
       };
     }
 
-    function drawVecArrow(ctx, x1, y1, x2, y2, color) {
-      if (Math.hypot(x2 - x1, y2 - y1) < 5) return;
-      const angle = Math.atan2(y2 - y1, x2 - x1);
-      ctx.strokeStyle = color;
-      ctx.fillStyle = color;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(x2, y2);
-      ctx.lineTo(x2 - 11 * Math.cos(angle - 0.35), y2 - 11 * Math.sin(angle - 0.35));
-      ctx.lineTo(x2 - 11 * Math.cos(angle + 0.35), y2 - 11 * Math.sin(angle + 0.35));
-      ctx.closePath();
-      ctx.fill();
+    function calcPath() {
+      let l = 0;
+      for (let i = 1; i < pts.length; i++) {
+        l += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y) / GRID;
+      }
+      let sx = 0, sy = 0, s = 0, ang = 0;
+      if (pts.length >= 2) {
+        const p0 = pts[0], pn = pts[pts.length - 1];
+        sx = (pn.x - p0.x) / GRID;
+        sy = -(pn.y - p0.y) / GRID; // Y o'qi yuqoriga musbat
+        s = Math.hypot(sx, sy);
+        ang = s > 0.01 ? (Math.atan2(sy, sx) * 180 / Math.PI) : 0;
+      }
+      pStats.innerHTML = `
+        <div class="m-stat">Yo'l: <b>l = ${l.toFixed(2)} m</b></div>
+        <div class="m-stat">Ko'chish: <b>s = ${s.toFixed(2)} m</b></div>
+        <div class="m-stat">Proyeksiyalar: <b>sₓ = ${sx.toFixed(2)} m, sᵧ = ${sy.toFixed(2)} m</b></div>
+        <div class="m-stat">Burchak (OX): <b>α = ${ang.toFixed(1)}°</b></div>
+      `;
     }
 
-    function renderVectorLab() {
-      const w = vecCanvas.clientWidth || 340;
-      const h = vecCanvas.clientHeight || 260;
-      if (vecCanvas.width !== w) vecCanvas.width = w;
-      if (vecCanvas.height !== h) vecCanvas.height = h;
+    function drawPath() {
+      const w = pCnv.width, h = pCnv.height;
+      const ox = Math.floor(w / (2 * GRID)) * GRID;
+      const oy = Math.floor(h / (2 * GRID)) * GRID;
+      pCtx.clearRect(0, 0, w, h);
 
-      const { scale } = toPixel(0, 0, w, h);
-      vCtx.clearRect(0, 0, w, h);
+      // To'r (kataklar)
+      pCtx.strokeStyle = "rgba(148,163,184,0.14)";
+      pCtx.lineWidth = 1;
+      for (let x = 0; x <= w; x += GRID) { pCtx.beginPath(); pCtx.moveTo(x, 0); pCtx.lineTo(x, h); pCtx.stroke(); }
+      for (let y = 0; y <= h; y += GRID) { pCtx.beginPath(); pCtx.moveTo(0, y); pCtx.lineTo(w, y); pCtx.stroke(); }
 
-      // Koordinata to'ri
-      vCtx.strokeStyle = "rgba(148, 163, 184, 0.14)";
-      vCtx.lineWidth = 1;
-      for (let gx = -6; gx <= 6; gx++) {
-        const x = w / 2 + gx * scale;
-        vCtx.beginPath(); vCtx.moveTo(x, 0); vCtx.lineTo(x, h); vCtx.stroke();
-      }
-      for (let gy = -5; gy <= 5; gy++) {
-        const y = h / 2 - gy * scale;
-        vCtx.beginPath(); vCtx.moveTo(0, y); vCtx.lineTo(w, y); vCtx.stroke();
-      }
+      // Koordinata o'qlari OX va OY
+      pCtx.strokeStyle = "rgba(148,163,184,0.5)";
+      pCtx.lineWidth = 1.6;
+      pCtx.beginPath(); pCtx.moveTo(0, oy); pCtx.lineTo(w, oy); pCtx.stroke();
+      pCtx.beginPath(); pCtx.moveTo(ox, 0); pCtx.lineTo(ox, h); pCtx.stroke();
+      pCtx.fillStyle = "#94a3b8"; pCtx.font = "12px sans-serif";
+      pCtx.fillText("X", w - 14, oy - 6); pCtx.fillText("Y", ox + 6, 14); pCtx.fillText("O", ox - 13, oy + 14);
 
-      // O'qlar
-      vCtx.strokeStyle = "#475569";
-      vCtx.lineWidth = 2;
-      vCtx.beginPath();
-      vCtx.moveTo(0, h / 2); vCtx.lineTo(w, h / 2);
-      vCtx.moveTo(w / 2, 0); vCtx.lineTo(w / 2, h);
-      vCtx.stroke();
+      if (pts.length === 0) return;
 
-      // Rejalashtirilgan traektoriya (xira punktir)
-      vCtx.save();
-      vCtx.setLineDash();
-      vCtx.strokeStyle = "rgba(245, 158, 11, 0.35)";
-      vCtx.lineWidth = 2;
-      vCtx.beginPath();
-      pathPts.forEach((pt, idx) => {
-        const p = toPixel(pt.x, pt.y, w, h);
-        if (idx === 0) vCtx.moveTo(p.px, p.py);
-        else vCtx.lineTo(p.px, p.py);
-      });
-      vCtx.stroke();
-      vCtx.restore();
+      // Trayektoriya (l)
+      pCtx.strokeStyle = "#38bdf8";
+      pCtx.lineWidth = 3;
+      pCtx.beginPath();
+      pCtx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) pCtx.lineTo(pts[i].x, pts[i].y);
+      pCtx.stroke();
 
-      // Jismning joriy holatini va bosib o'tgan yo'lini hisoblash
-      const { segs, total } = getSegLengths();
-      let rem = Math.min(animProgress, total);
-      let curGx = pathPts[0].x;
-      let curGy = pathPts[0].y;
+      // Ko'chish vektori (s) va proyeksiyalar
+      if (pts.length >= 2) {
+        const p0 = pts[0], pn = pts[pts.length - 1];
+        // Proyeksiyalar shtrix chiziqlari
+        pCtx.setLineDash([4, 4]);
+        pCtx.strokeStyle = "rgba(245,158,11,0.55)";
+        pCtx.lineWidth = 1.5;
+        pCtx.beginPath(); pCtx.moveTo(p0.x, p0.y); pCtx.lineTo(pn.x, p0.y); pCtx.lineTo(pn.x, pn.y); pCtx.stroke();
+        pCtx.setLineDash([]);
 
-      vCtx.strokeStyle = "#f59e0b";
-      vCtx.lineWidth = 3;
-      vCtx.beginPath();
-      const p0 = toPixel(pathPts[0].x, pathPts[0].y, w, h);
-      vCtx.moveTo(p0.px, p0.py);
-
-      for (let i = 0; i < segs.length; i++) {
-        const segLen = segs[i];
-        const nextPt = pathPts[i + 1];
-        if (rem >= segLen && segLen > 0) {
-          const pNext = toPixel(nextPt.x, nextPt.y, w, h);
-          vCtx.lineTo(pNext.px, pNext.py);
-          rem -= segLen;
-          curGx = nextPt.x;
-          curGy = nextPt.y;
-        } else if (segLen > 0) {
-          const ratio = rem / segLen;
-          curGx = pathPts[i].x + (nextPt.x - pathPts[i].x) * ratio;
-          curGy = pathPts[i].y + (nextPt.y - pathPts[i].y) * ratio;
-          const pCur = toPixel(curGx, curGy, w, h);
-          vCtx.lineTo(pCur.px, pCur.py);
-          rem = 0;
-          break;
+        // Ko'chish vektori
+        const dx = pn.x - p0.x, dy = pn.y - p0.y;
+        const len = Math.hypot(dx, dy);
+        if (len > 3) {
+          pCtx.strokeStyle = "#f59e0b"; pCtx.fillStyle = "#f59e0b"; pCtx.lineWidth = 2.6;
+          pCtx.beginPath(); pCtx.moveTo(p0.x, p0.y); pCtx.lineTo(pn.x, pn.y); pCtx.stroke();
+          const a = Math.atan2(dy, dx);
+          pCtx.beginPath(); pCtx.moveTo(pn.x, pn.y);
+          pCtx.lineTo(pn.x - 10 * Math.cos(a - 0.35), pn.y - 10 * Math.sin(a - 0.35));
+          pCtx.lineTo(pn.x - 10 * Math.cos(a + 0.35), pn.y - 10 * Math.sin(a + 0.35));
+          pCtx.fill();
         }
       }
-      vCtx.stroke();
 
-      // Ko'chish vektori (Boshlang'ich nuqtadan joriy nuqtagacha)
-      const pCur = toPixel(curGx, curGy, w, h);
-      drawVecArrow(vCtx, p0.px, p0.py, pCur.px, pCur.py, "#10b981");
+      // Boshlang'ich va oxirgi nuqtalar
+      pCtx.fillStyle = "#10b981";
+      pCtx.beginPath(); pCtx.arc(pts[0].x, pts[0].y, 5, 0, Math.PI * 2); pCtx.fill();
+      if (pts.length >= 2) {
+        const pn = pts[pts.length - 1];
+        pCtx.fillStyle = "#ef4444";
+        pCtx.beginPath(); pCtx.arc(pn.x, pn.y, 5, 0, Math.PI * 2); pCtx.fill();
+      }
 
-      // Harakatlanayotgan jism (oq halqali shar)
-      vCtx.fillStyle = "#ffffff";
-      vCtx.beginPath();
-      vCtx.arc(pCur.px, pCur.py, 6, 0, Math.PI * 2);
-      vCtx.fill();
-
-      // Boshqariladigan nuqtalarni chizish
-      pathPts.forEach((pt, idx) => {
-        const p = toPixel(pt.x, pt.y, w, h);
-        const col = idx === 0 ? "#3b82f6" : (idx === pathPts.length - 1 ? "#10b981" : colors[idx % colors.length]);
-        vCtx.fillStyle = col;
-        vCtx.beginPath();
-        vCtx.arc(p.px, p.py, 8, 0, Math.PI * 2);
-        vCtx.fill();
-        vCtx.strokeStyle = "#fff";
-        vCtx.lineWidth = 1.5;
-        vCtx.stroke();
-
-        const lbl = idx === 0 ? "A" : (idx === pathPts.length - 1 ? "B" : "M" + idx);
-        vCtx.fillStyle = "#f8fafc";
-        vCtx.font = "bold 11px sans-serif";
-        vCtx.fillText(lbl + "(" + pt.x + ";" + pt.y + ")", p.px + 9, p.py - 7);
-      });
-
-      const sx = curGx - pathPts[0].x;
-      const sy = curGy - pathPts[0].y;
-      const disp = Math.hypot(sx, sy);
-
-      vecReadout.innerHTML =
-        "<strong>Jonli hisob-kitob (1 katak = 1 m):</strong><br>" +
-        "• <span style='color:#f59e0b;'>Bosib o'tilgan yo'l (l):</span> <strong>" + animProgress.toFixed(2) + " m</strong> (Jami yo'l: " + total.toFixed(2) + " m)<br>" +
-        "• <span style='color:#10b981;'>Ko'chish proyeksiyalari:</span> s<sub>x</sub> = " + sx.toFixed(1) + " m, &nbsp; s<sub>y</sub> = " + sy.toFixed(1) + " m<br>" +
-        "• <span style='color:#10b981;'>Ko'chish moduli (s = √(s<sub>x</sub>² + s<sub>y</sub>²)):</span> <strong>" + disp.toFixed(2) + " m</strong>";
-    }
-    function getPointerPos(e) {
-      const rect = vecCanvas.getBoundingClientRect();
-      const clientX = e.touches ? e.touches.clientX : e.clientX;
-      const clientY = e.touches ? e.touches.clientY : e.clientY;
-      return { px: clientX - rect.left, py: clientY - rect.top };
-    }
-
-    function onDown(e) {
-      const { px, py } = getPointerPos(e);
-      const w = vecCanvas.clientWidth;
-      const h = vecCanvas.clientHeight;
-      for (let i = pathPts.length - 1; i >= 0; i--) {
-        const p = toPixel(pathPts[i].x, pathPts[i].y, w, h);
-        if (Math.hypot(px - p.px, py - p.py) < 22) {
-          draggingIdx = i;
-          isAnimating = false;
-          vecCanvas.style.cursor = "grabbing";
-          break;
-        }
+      // Harakatlanayotgan jism animatsiyasi
+      if (animProg >= 0 && animProg < pts.length) {
+        const cur = pts[Math.floor(animProg)];
+        pCtx.fillStyle = "#ffffff";
+        pCtx.beginPath(); pCtx.arc(cur.x, cur.y, 6.5, 0, Math.PI * 2); pCtx.fill();
       }
     }
 
-    function onMove(e) {
-      if (draggingIdx === -1) return;
-      const { px, py } = getPointerPos(e);
-      const { gx, gy } = toGrid(px, py, vecCanvas.clientWidth, vecCanvas.clientHeight);
-      pathPts[draggingIdx].x = gx;
-      pathPts[draggingIdx].y = gy;
-      animProgress = getSegLengths().total;
-      renderVectorLab();
+    function startDraw(e) {
+      e.preventDefault();
+      drawing = true;
+      animProg = -1;
+      pts = [getPos(e)];
+      calcPath(); drawPath();
     }
-
-    function onUp() {
-      draggingIdx = -1;
-      vecCanvas.style.cursor = "grab";
+    function moveDraw(e) {
+      if (!drawing) return;
+      e.preventDefault();
+      const p = getPos(e);
+      const last = pts[pts.length - 1];
+      if (Math.hypot(p.x - last.x, p.y - last.y) >= 4) {
+        pts.push(p);
+        calcPath(); drawPath();
+      }
     }
+    function endDraw() { drawing = false; }
 
-    vecCanvas.addEventListener("mousedown", onDown);
-    window.addEventListener("mousemove", onMove);
-    window.addEventListener("mouseup", onUp);
-    vecCanvas.addEventListener("touchstart", onDown, { passive: true });
-    vecCanvas.addEventListener("touchmove", onMove, { passive: true });
-    vecCanvas.addEventListener("touchend", onUp);
+    pCnv.addEventListener("mousedown", startDraw);
+    pCnv.addEventListener("mousemove", moveDraw);
+    window.addEventListener("mouseup", endDraw);
+    pCnv.addEventListener("touchstart", startDraw, { passive: false });
+    pCnv.addEventListener("touchmove", moveDraw, { passive: false });
+    pCnv.addEventListener("touchend", endDraw);
 
-    animProgress = getSegLengths().total;
-    renderVectorLab();
+    root.querySelector("#clearPathBtn").addEventListener("click", () => {
+      pts = []; animProg = -1; calcPath(); drawPath();
+    });
 
-    /* 3-INTERAKTIV: 8 TA TEST SAVOLI */
-    const quizData = [
+    root.querySelector("#closePathBtn").addEventListener("click", () => {
+      if (pts.length >= 2) {
+        pts.push({ x: pts[0].x, y: pts[0].y });
+        calcPath(); drawPath();
+      }
+    });
+
+    root.querySelector("#playPathBtn").addEventListener("click", () => {
+      if (pts.length < 2) return;
+      animProg = 0;
+      const step = Math.max(1, pts.length / 80);
+      function stepAnim() {
+        if (animProg < 0 || !document.body.contains(pCnv)) return;
+        drawPath();
+        animProg += step;
+        if (animProg < pts.length) requestAnimationFrame(stepAnim);
+        else { animProg = -1; drawPath(); }
+      }
+      stepAnim();
+    });
+
+    drawPath();
+
+    // 4. Nazorat savollari
+    const questions = [
       {
-        q: "1. Sanoq sistemasi qanday elementlardan tashkil topadi?",
-        opts: ["Faqat koordinata o'qlari va soatdan", "Sanoq jismi, koordinatalar sistemasi va soatdan", "Faqat moddiy nuqta va traektoriyadan"],
+        q: "1. Quyidagi munosabatlardan qaysi biri mexanik harakatning istalgan turi uchun doimo o'rinli?",
+        opts: ["l = s", "l ≥ s", "l < s", "s = 0"],
         ans: 1
       },
       {
-        q: "2. Qaysi holda Yer sharini moddiy nuqta deb hisoblab BO'LMAYDI?",
-        opts: ["Yerning Quyosh atrofida aylanish davrini hisoblaganda", "Yerning orbitadagi tezligini topganda", "Toshkent va Nyu-Yorkda quyosh chiqish vaqtini solishtirganda"],
-        ans: 2
-      },
-      {
-        q: "3. Moddiy nuqta koordinatasi A(2; -1) dan B(5; 3) ga ko'chdi. Ko'chish modulini toping (m).",
-        opts: ["5 m", "7 m", "1 m"],
-        ans: 0
-      },
-      {
-        q: "4. Poyezd 20 m/s tezlik bilan sharqqa ketmoqda. Yo'lovchi vagonda 2 m/s tezlik bilan g'arbga yurmoqda. Yo'lovchining Yerga nisbatan tezligi qancha?",
-        opts: ["22 m/s", "18 m/s", "2 m/s"],
+        q: "2. Moddiy nuqta tekislikda A(1; 2) m nuqtadan B(4; 6) m nuqtaga ko'chdi. Ko'chish moduli nechaga teng?",
+        opts: ["7 m", "5 m", "10 m", "3 m"],
         ans: 1
       },
       {
-        q: "5. Bosib o'tilgan yo'l (l) va ko'chish moduli (s) qachon o'zaro teng bo'ladi?",
-        opts: ["Aylana bo'ylab harakatda", "To'g'ri chiziq bo'ylab bir tomonga harakatda", "Har qanday tekis harakatda"],
-        ans: 1
-      },
-      {
-        q: "6. Quyidagi kattaliklardan qaysi biri skalyar kattalik?",
-        opts: ["Ko'chish", "Radius-vektor", "Bosib o'tilgan yo'l"],
-        ans: 2
-      },
-      {
-        q: "7. Koptok 4 m balandlikdan tushib, yerga urilgach 1,5 m balandlikka ko'tarildi. Koptokning ko'chish moduli qancha?",
-        opts: ["5,5 m", "2,5 m", "1,5 m"],
-        ans: 1
-      },
-      {
-        q: "8. Gorizontal tekis uchayotgan samolyotdan tashlangan yukning traektoriyasi Yerdagi kuzatuvchiga qanday shaklda ko'rinadi?",
-        opts: ["Vertikal to'g'ri chiziq", "Aylana yoyi", "Parabola"],
+        q: "3. K' sanoq sistemasi K sistemaga nisbatan v₁ tezlik bilan harakatlanmoqda. K' sistemaga nisbatan v' tezlik bilan harakatlanayotgan jismning K ga nisbatan tezligi qanday aniqlanadi?",
+        opts: ["v⃗ = v⃗' - v⃗₁", "v⃗ = v⃗₁ - v⃗'", "v⃗ = v⃗' + v⃗₁", "v⃗ = 0"],
         ans: 2
       }
     ];
 
-    const quizBox = container.querySelector("#topicQuizBox");
-    quizBox.innerHTML = quizData.map((item, idx) => {
-      const optionsHtml = item.opts.map((opt, oIdx) =>
-        '<label style="display:block; margin-bottom:4px; cursor:pointer; font-size:0.92rem;">' +
-        '<input type="radio" name="tq_' + idx + '" value="' + oIdx + '"> ' + opt +
-        '</label>'
-      ).join("");
+    const qBox = root.querySelector("#quizBox");
+    qBox.innerHTML = questions.map((item, qi) => `
+      <div style="margin-bottom:12px;">
+        <p style="font-weight:600; margin-bottom:5px;">${item.q}</p>
+        ${item.opts.map((o, oi) => `<button class="m-opt" data-q="${qi}" data-o="${oi}">${o}</button>`).join("")}
+      </div>
+    `).join("");
 
-      return '<div style="background:var(--bg-main); border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:10px;">' +
-        '<p style="font-weight:600; margin-bottom:8px;">' + item.q + '</p>' +
-        optionsHtml +
-        '</div>';
-    }).join("");
-
-    container.querySelector("#checkTopicQuizBtn").addEventListener("click", () => {
-      let score = 0;
-      quizData.forEach((item, idx) => {
-        const checked = quizBox.querySelector('input[name="tq_' + idx + '"]:checked');
-        if (checked && Number(checked.value) === item.ans) score++;
+    qBox.querySelectorAll(".m-opt").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const qi = Number(btn.getAttribute("data-q"));
+        const oi = Number(btn.getAttribute("data-o"));
+        const siblings = qBox.querySelectorAll(`.m-opt[data-q="${qi}"]`);
+        siblings.forEach(s => s.classList.remove("ok", "no"));
+        if (oi === questions[qi].ans) {
+          btn.classList.add("ok");
+        } else {
+          btn.classList.add("no");
+          siblings[questions[qi].ans].classList.add("ok");
+        }
       });
-      const resEl = container.querySelector("#topicQuizResult");
-      resEl.style.color = score >= 6 ? "#10b981" : (score >= 4 ? "#f59e0b" : "#ef4444");
-      resEl.textContent = "Natija: " + quizData.length + " ta savoldan " + score + " tasi to'g'ri!";
     });
   }
 };
