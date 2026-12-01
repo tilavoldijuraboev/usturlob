@@ -34,13 +34,21 @@ const FIZ_MAVZULAR = [
     viewType: "list",
     items: []
   },
-  {
+   {
     id: "bob_optika",
     title: "5-bob. Optika",
     icon: "🔭",
     viewType: "list",
-    items: []
+    items: [
+      {
+        id: "opt_04",
+        title: "5.4. Linzalar. Yupqa linza formulasi",
+        icon: "🔍",
+        file: "js/fizika/mavzular/optika/04-linzalar.js"
+      }
+    ]
   },
+
   {
     id: "bob_kvant",
     title: "6-bob. Atom va yadro fizikasi",
