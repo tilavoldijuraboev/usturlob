@@ -11,27 +11,38 @@
 
   <header class="header">
     <div class="container header-inner">
-      <div class="brand" id="homeBtn">
-        <span class="brand-title">USTURLOB</span>
-        <span class="brand-subtitle">Fizika & Matematika</span>
+      <div class="brand" id="homeBtn" style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+        <svg width="38" height="38" viewBox="0 0 64 64" fill="none" xmlns="http://w3.org" style="color: var(--accent); flex-shrink: 0;">
+          <circle cx="32" cy="7" r="3.5" stroke="currentColor" stroke-width="2.5"/>
+          <path d="M26 13.5C27.5 10.5 36.5 10.5 38 13.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="32" cy="36" r="23" stroke="currentColor" stroke-width="3"/>
+          <circle cx="32" cy="36" r="19" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"/>
+          <circle cx="32" cy="33" r="11" stroke="currentColor" stroke-width="1.8"/>
+          <line x1="32" y1="13" x2="32" y2="59" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+          <line x1="9" y1="36" x2="55" y2="36" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+          <line x1="16" y1="52" x2="48" y2="20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="32" cy="36" r="3" fill="currentColor"/>
+        </svg>
+        <div style="display: flex; flex-direction: column;">
+          <span class="brand-title" style="font-weight: 800; font-size: 1.35rem; letter-spacing: 0.7px; line-height: 1.1;">USTURLOB</span>
+          <span class="brand-subtitle">Fizika & Matematika</span>
+        </div>
       </div>
 
       <div class="header-actions">
         <button class="icon-btn" id="searchToggleBtn" title="Qidiruv">🔍</button>
-        <button class="icon-btn" id="themeToggleBtn" title="Temalar">🎨</button>
-        <button class="icon-btn" id="modeToggleBtn" title="Kun / Tun">☀️</button>
-        <button class="icon-btn" id="aboutBtn" title="O'zim haqimda">👤</button>
+        <button class="icon-btn" id="themeToggleBtn" title="Ranglar">🎨</button>
+        <button class="icon-btn" id="modeToggleBtn" title="Rejim">☀️</button>
       </div>
     </div>
 
+    <div class="theme-dropdown hidden" id="themeDropdown"></div>
+
     <div class="search-bar container hidden" id="searchBar">
-      <input type="text" id="searchInput" placeholder="Qidirish...">
+      <input type="text" id="searchInput" placeholder="Mavzu, masala yoki formula qidirish...">
       <button class="close-btn" id="searchCloseBtn">✕</button>
     </div>
-
-    <div class="theme-dropdown hidden" id="themeDropdown"></div>
   </header>
-
   <main class="container main-content">
     <section id="homeView">
       <div class="owl-wrapper">
@@ -44,7 +55,7 @@
       <div class="sub-header">
         <div class="nav-btns">
           <button class="back-btn" id="backBtn">← Orqaga</button>
-          <button class="back-btn" id="subHomeBtn" title="Bosh sahifa">🏠</button>
+          <button class="back-btn" id="subHomeBtn" title="Asosiy sahifa">🏠</button>
         </div>
         <div class="sub-title-wrap">
           <div class="breadcrumb" id="breadcrumb"></div>
@@ -56,29 +67,19 @@
 
     <section id="searchView" class="hidden">
       <div class="sub-header">
-        <button class="back-btn" id="searchBackBtn">🏠 Bosh sahifa</button>
+        <button class="back-btn" id="searchBackBtn">← Orqaga</button>
         <h2>Qidiruv</h2>
       </div>
       <div id="searchResults" class="sections-grid"></div>
     </section>
   </main>
 
-  <div class="modal-overlay hidden" id="aboutModal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3>O'zim haqimda</h3>
-        <button class="close-btn" id="aboutCloseBtn">✕</button>
-      </div>
-      <div class="modal-body" id="aboutContent"></div>
-    </div>
-  </div>
-
   <footer class="footer">
     <div class="container footer-inner">
       <div class="social-links">
-        <a href="https://t.me/Usturlob" target="_blank" class="social-link">📢 Usturlob</a>
-        <a href="https://t.me/Phismath21" target="_blank" class="social-link">💬 @Phismath21</a>
-        <a href="https://t.me/Abdullayev2104" target="_blank" class="social-link">👤 @Abdullayev2104</a>
+        <a href="https://t.me/Usturlob" target="_blank">📢 Usturlob</a>
+        <a href="https://t.me/Phismath21" target="_blank">💬 @Phismath21</a>
+        <a href="https://t.me/Abdullayev2104" target="_blank">👤 @Abdullayev2104</a>
       </div>
     </div>
   </footer>
