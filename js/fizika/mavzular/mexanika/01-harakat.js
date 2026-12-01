@@ -1,170 +1,259 @@
 window.CURRENT_TOPIC = {
-  headerTitle: "1.1. Mexanik harakat va sanoq sistemasi",
+  headerTitle: "1.1. Mexanik harakat, sanoq sistemasi va harakatning nisbiyligi",
   content: `
     <style>
-      .m-box { background: rgba(128,128,128,0.07); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin: 14px 0; }
-      .m-h { color: var(--accent); font-weight: 700; font-size: 1.05rem; margin-bottom: 8px; border-bottom: 1px solid var(--border); padding-bottom: 5px; }
-      .m-der { background: rgba(128,128,128,0.06); border-left: 3px solid var(--accent); padding: 8px 12px; margin: 8px 0; font-size: 0.94rem; }
-      .m-btn { background: rgba(128,128,128,0.15); color: inherit; border: 1px solid var(--border); padding: 7px 11px; border-radius: 7px; cursor: pointer; font-weight: 600; font-size: 0.88rem; }
-      .m-btn.active, .m-btn-p { background: var(--accent); color: #fff; border-color: var(--accent); }
-      .m-cnv { width: 100%; display: block; border-radius: 8px; background: #0f172a; border: 1px solid var(--border); margin: 8px 0; touch-action: none; }
-      .m-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; margin-top: 8px; }
-      .m-stat { background: rgba(128,128,128,0.1); padding: 7px 10px; border-radius: 7px; font-size: 0.88rem; }
-      .m-sol { display: none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 0.93rem; }
-      .m-sol.open { display: block; }
-      .m-opt { display: block; width: 100%; text-align: left; margin: 5px 0; padding: 9px 11px; border-radius: 7px; border: 1px solid var(--border); background: rgba(128,128,128,0.06); color: inherit; cursor: pointer; font-size: 0.92rem; }
-      .m-opt.ok { background: rgba(16,185,129,0.2); border-color: #10b981; }
-      .m-opt.no { background: rgba(239,68,68,0.2); border-color: #ef4444; }
+      .ac-sec { background: rgba(128,128,128,0.06); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; line-height: 1.65; }
+      .ac-h { color: var(--accent); font-weight: 800; font-size: 1.1rem; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 2px solid var(--accent); }
+      .ac-rule { background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.35); border-left: 4px solid #38bdf8; border-radius: 8px; padding: 10px 14px; margin: 10px 0; }
+      .ac-thm { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.35); border-left: 4px solid #f59e0b; border-radius: 8px; padding: 10px 14px; margin: 10px 0; }
+      .ac-proof { background: rgba(128,128,128,0.05); border-left: 3px solid var(--accent); padding: 10px 14px; margin: 8px 0 12px 0; font-size: 0.95rem; }
+      .ac-tag { display: inline-block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; padding: 2px 7px; border-radius: 4px; margin-bottom: 4px; }
+      .ac-tag-def { background: rgba(56,189,248,0.2); color: #38bdf8; }
+      .ac-tag-thm { background: rgba(245,158,11,0.2); color: #f59e0b; }
+      .ac-model { background: rgba(15,23,42,0.45); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin: 14px 0; }
+      .ac-mtitle { font-weight: 700; color: var(--accent); margin-bottom: 8px; font-size: 0.98rem; }
+      .ac-cnv { width: 100%; display: block; border-radius: 8px; background: #0b1120; border: 1px solid var(--border); margin: 8px 0; touch-action: none; }
+      .ac-btn { background: rgba(128,128,128,0.16); color: inherit; border: 1px solid var(--border); padding: 7px 12px; border-radius: 7px; cursor: pointer; font-weight: 600; font-size: 0.87rem; transition: 0.15s; }
+      .ac-btn:hover { border-color: var(--accent); }
+      .ac-btn.active, .ac-btn-p { background: var(--accent); color: #fff; border-color: var(--accent); }
+      .ac-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 8px; }
+      .ac-stat { background: rgba(128,128,128,0.1); padding: 8px 10px; border-radius: 7px; font-size: 0.88rem; }
+      .ac-sol { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: rgba(128,128,128,0.07); border-left: 3px solid #10b981; font-size: 0.94rem; }
+      .ac-sol.open { display: block; }
+      .ac-qcard { border: 1px solid var(--border); border-radius: 9px; padding: 12px; margin-bottom: 12px; background: rgba(128,128,128,0.04); }
+      .ac-opt { display: block; width: 100%; text-align: left; margin: 6px 0; padding: 9px 12px; border-radius: 7px; border: 1px solid var(--border); background: rgba(128,128,128,0.07); color: inherit; cursor: pointer; font-size: 0.92rem; }
+      .ac-opt.ok { background: rgba(16,185,129,0.22); border-color: #10b981; font-weight: 600; }
+      .ac-opt.no { background: rgba(239,68,68,0.22); border-color: #ef4444; }
+      .ac-qexp { display: none; margin-top: 8px; padding: 8px 10px; border-radius: 6px; font-size: 0.89rem; }
+      .ac-qexp.show { display: block; }
     </style>
 
-    <div class="m-box">
-      <div class="m-h">§ 1. Mexanik harakat, sanoq sistemasi va ko'chish formulalari</div>
-      <p><b>Ta'rif 1.</b> Jismning fazodagi vaziyatining vaqt o'tishi bilan boshqa jismlarga nisbatan o'zgarishi <b>mexanik harakat</b> deyiladi.</p>
-      <p style="margin-top:5px;"><b>Ta'rif 2.</b> O'lchamlarini berilgan sharoitda hisobga olmaslik mumkin bo'lgan jism <b>moddiy nuqta</b> deyiladi.</p>
-      <p style="margin-top:5px;"><b>Ta'rif 3.</b> Sanoq jismi, unga bog'langan koordinata o'qlari va vaqtni o'lchovchi asbob majmui <b>sanoq sistemasi</b> $\{O, X, Y, Z, t\}$ ni tashkil etadi.</p>
+    <div class="ac-sec">
+      <div class="ac-h">§ 1. Kinematikaning asosiy tushunchalari va harakat tenglamalari</div>
 
-      <div class="m-der">
-        <b>1. Ko'chish vektori va 3D modulni keltirib chiqarish:</b><br>
-        Boshlang'ich $M_0(x_0, y_0, z_0)$ va oxirgi $M(x, y, z)$ nuqtalarning radius-vektorlari:
-        $$\vec{r}_0 = x_0\vec{i} + y_0\vec{j} + z_0\vec{k}, \qquad \vec{r} = x\vec{i} + y\vec{j} + z\vec{k}$$
-        Ko'chish vektori radius-vektorlar farqiga teng:
-        $$\vec{s} = \Delta\vec{r} = \vec{r} - \vec{r}_0 = (x - x_0)\vec{i} + (y - y_0)\vec{j} + (z - z_0)\vec{k}$$
-        Proyeksiyalarni $s_x = x - x_0$, $s_y = y - y_0$, $s_z = z - z_0$ deb belgilab, Pifagor teoremasini ikki marta qo'llasak:
-        $$s = |\vec{s}| = \sqrt{s_x^2 + s_y^2 + s_z^2} = \sqrt{(x - x_0)^2 + (y - y_0)^2 + (z - z_0)^2}$$
+      <div class="ac-rule">
+        <span class="ac-tag ac-tag-def">Ta'rif 1.1 — Mexanik harakat</span><br>
+        Vaqt o'tishi bilan jismning yoki uning ayrim qismlarining fazodagi vaziyatining boshqa jismlarga nisbatan o'zgarishi <b>mexanik harakat</b> deyiladi.
       </div>
 
-      <div class="m-der">
-        <b>2. Ikki o'lchovli ($XOY$) tekislikdagi hisoblar:</b><br>
-        Tekislikda $z = z_0 = 0$ bo'lgani uchun ko'chish proyeksiyalari va moduli:
-        $$s_x = x - x_0, \qquad s_y = y - y_0, \qquad s = \sqrt{s_x^2 + s_y^2} = \sqrt{(x - x_0)^2 + (y - y_0)^2}$$
-        Ko'chish vektorining $OX$ o'qi bilan tashkil etgan $\alpha$ burchagi trigonometrik nisbatlardan kelib chiqadi:
-        $$\cos\alpha = \frac{s_x}{s}, \quad \sin\alpha = \frac{s_y}{s} \quad \Rightarrow \quad \tan\alpha = \frac{s_y}{s_x} \quad \Rightarrow \quad \alpha = \arctan\left(\frac{y - y_0}{x - x_0}\right)$$
+      <div class="ac-rule">
+        <span class="ac-tag ac-tag-def">Ta'rif 1.2 — Moddiy nuqta</span><br>
+        O'lchamlari va shaklini berilgan masala shartida hisobga olmaslik mumkin bo'lgan, massaga ega jism <b>moddiy nuqta</b> (massali nuqta) deyiladi. Har qanday qattiq jismning ilgarilanma harakatini uning bitta nuqtasi (masalan, massa markazi) harakatiga keltirish mumkin.
+      </div>
+
+      <div class="ac-rule">
+        <span class="ac-tag ac-tag-def">Ta'rif 1.3 — Sanoq sistemasi</span><br>
+        Tanlab olingan <b>sanoq jismi</b>, unga qattiq bog'langan <b>koordinatalar sistemasi</b> ($OXYZ$) va vaqtni o'lchovchi <b>soat</b> majmui <b>sanoq sistemasi</b> $\{O, X, Y, Z, t\}$ ni tashkil etadi.
+      </div>
+
+      <div class="ac-proof">
+        <b>1. Harakatni berishning vektor va koordinata usullari hamda trayektoriya tenglamasini keltirib chiqarish:</b><br>
+        Moddiy nuqtaning $t$ vaqt momentidagi vaziyati sanoq boshi $O$ dan o'tkazilgan radius-vektor $\vec{r}(t)$ bilan bir qiymatli aniqlanadi:
+        $$\vec{r}(t) = x(t)\vec{i} + y(t)\vec{j} + z(t)\vec{k}$$
+        bu yerda $\vec{i}, \vec{j}, \vec{k}$ — koordinata o'qlarining birlik ortlari. Skalyar ko'rinishda harakat qonuni uchta tenglama bilan beriladi:
+        $$x = x(t), \qquad y = y(t), \qquad z = z(t)$$
+        <b>Trayektoriya tenglamasini keltirib chiqarish:</b> Yuqoridagi parametrik tenglamalar sistemasidan $t$ parametrni yo'qotsak, fazodagi egri chiziq — trayektoriya tenglamasi hosil bo'ladi. Masalan, tekislikda moddiy nuqta $x = v_0 t$ va $y = h - \frac{g t^2}{2}$ qonun bo'yicha harakatlansa, birinchi tenglamadan $t = \frac{x}{v_0}$ ni topib, ikkinchisiga qo'yamiz:
+        $$y(x) = h - \frac{g}{2}\left(\frac{x}{v_0}\right)^2 = h - \frac{g}{2v_0^2}x^2$$
+        Bu tenglama uchi $(0; h)$ nuqtada bo'lgan parabola tenglamasidir.
       </div>
     </div>
-    <div class="m-box">
-      <div class="m-h">§ 2. Harakatning nisbiyligi va tezliklarni qo'shish (1D va 2D)</div>
+    <div class="ac-sec">
+      <div class="ac-h">§ 2. Trayektoriya, ko'chish vektori va bosib o'tilgan yo'l (2D va 3D)</div>
 
-      <div class="m-der">
-        <b>1. Galiley almashtirishlari va vektor qonunni keltirib chiqarish:</b><br>
-        Qo'zg'almas $K$ va unga nisbatan $\vec{v}_1$ tezlik bilan ilgarilanma harakatlanayotgan $K'$ sanoq sistemalarini qaraymiz. $\Delta t$ vaqtda $K'$ sistemaning boshi $\Delta\vec{r}_{O'} = \vec{v}_1 \Delta t$ ga siljiydi. Moddiy nuqtaning radius-vektorlari bog'lanishi:
-        $$\vec{r} = \vec{r}' + \vec{r}_{O'} \quad \Rightarrow \quad \Delta\vec{r} = \Delta\vec{r}' + \vec{v}_1 \Delta t$$
-        Tenglikning ikkala tomonini $\Delta t$ ga bo'lib, tezliklarni qo'shish va nisbiy tezlik formulalarini olamiz:
-        $$\frac{\Delta\vec{r}}{\Delta t} = \frac{\Delta\vec{r}'}{\Delta t} + \vec{v}_1 \quad \Rightarrow \quad \vec{v} = \vec{v}' + \vec{v}_1 \quad \text{va} \quad \vec{v}' = \vec{v} - \vec{v}_1$$
+      <div class="ac-rule">
+        <span class="ac-tag ac-tag-def">Ta'rif 2.1 — Trayektoriya, yo'l va ko'chish</span><br>
+        1) <b>Trayektoriya</b> — moddiy nuqtaning fazoda qoldirgan uzluksiz izi (egri chizig'i).<br>
+        2) <b>Bosib o'tilgan yo'l ($l$)</b> — trayektoriyaning $\Delta t$ vaqt ichida o'tilgan qismining uzunligi ($l \ge 0$, skalyar kattalik).<br>
+        3) <b>Ko'chish vektori ($\vec{s}$)</b> — trayektoriyaning boshlang'ich nuqtasidan oxirgi nuqtasiga yo'nalgan yo'naltirilgan kesma.
       </div>
 
-      <div class="m-der">
+      <div class="ac-proof">
+        <b>1. 3D va 2D ko'chish moduli hamda yo'nalish burchagini keltirib chiqarish:</b><br>
+        $t_1$ va $t_2$ vaqt momentlarida nuqtaning radius-vektorlari $\vec{r}_1(x_1, y_1, z_1)$ va $\vec{r}_2(x_2, y_2, z_2)$ bo'lsin. Ko'chish vektori:
+        $$\vec{s} = \Delta\vec{r} = \vec{r}_2 - \vec{r}_1 = (x_2 - x_1)\vec{i} + (y_2 - y_1)\vec{j} + (z_2 - z_1)\vec{k} = s_x\vec{i} + s_y\vec{j} + s_z\vec{k}$$
+        3D fazoda Pifagor teoremasini ikki marta qo'llab modulni olamiz:
+        $$s = |\vec{s}| = \sqrt{s_x^2 + s_y^2 + s_z^2} = \sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2 + (z_2 - z_1)^2}$$
+        <b>Ikki o'lchovli ($XOY$) tekislikda:</b> $s_x = x_2 - x_1$, $s_y = y_2 - y_1$ bo'lib, ko'chish moduli va $OX$ o'qi bilan tashkil etgan $\alpha$ burchagi:
+        $$s = \sqrt{s_x^2 + s_y^2}, \qquad \cos\alpha = \frac{s_x}{s}, \qquad \sin\alpha = \frac{s_y}{s} \quad \Rightarrow \quad \alpha = \arctan\left(\frac{s_y}{s_x}\right)$$
+      </div>
+
+      <div class="ac-thm">
+        <span class="ac-tag ac-tag-thm">Teorema 2.1 — Yo'l va ko'chish moduli munosabati</span><br>
+        Ixtiyoriy mexanik harakatda bosib o'tilgan yo'l ko'chish modulidan kichik bo'lmaydi: $l \ge |\vec{s}|$.
+      </div>
+
+      <div class="ac-proof">
+        <b>Isbot:</b> Egri trayektoriyani $n$ ta cheksiz kichik $\Delta\vec{r}_i$ elementar ko'chishlarga ajratamiz ($n \to \infty$ da yoy uzunligi vatar uzunligiga intiladi: $\Delta l_i = |\Delta\vec{r}_i|$). U holda:
+        $$l = \lim_{n \to \infty} \sum_{i=1}^{n} \Delta l_i = \sum_{i=1}^{n} |\Delta\vec{r}_i|, \qquad \vec{s} = \sum_{i=1}^{n} \Delta\vec{r}_i$$
+        Vektorlar uchun uchburchak tengsizligiga ko'ra $|\sum \Delta\vec{r}_i| \le \sum |\Delta\vec{r}_i|$, bundan $s \le l$ kelib chiqadi. Tenglik ($l = s$) faqat barcha $\Delta\vec{r}_i$ vektorlar bir xil yo'nalishga ega bo'lganda (yo'nalishini o'zgartirmaydigan to'g'ri chiziqli harakatda) bajariladi.
+      </div>
+
+      <div class="ac-model">
+        <div class="ac-mtitle">Model 1. 2D Tekislikda erkin trayektoriya, proyeksiyalar va yo'nalish burchagi ($XOY$)</div>
+        <p style="font-size:0.86rem; opacity:0.85;">Koordinata tekisligida sichqoncha yoki barmoq bilan ixtiyoriy trayektoriya chizing (1 katak = 1 m):</p>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin:8px 0;">
+          <button class="ac-btn ac-btn-p" id="playPathBtn">▶ Harakatni ko'rish</button>
+          <button class="ac-btn" id="closePathBtn">Yopiq kontur ($s = 0$)</button>
+          <button class="ac-btn" id="clearPathBtn">Tozalash</button>
+        </div>
+        <canvas id="pathCanvas" class="ac-cnv" width="600" height="290"></canvas>
+        <div class="ac-grid" id="pathStats">
+          <div class="ac-stat">Yo'l: <b>l = 0.00 m</b></div>
+          <div class="ac-stat">Ko'chish: <b>s = 0.00 m</b></div>
+          <div class="ac-stat">Proyeksiyalar: <b>sₓ = 0, sᵧ = 0</b></div>
+          <div class="ac-stat">Burchak ($OX$): <b>α = 0.0°</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="ac-sec">
+      <div class="ac-h">§ 3. Harakatning nisbiyligi, Galiley almashtirishlari va 2D tezliklarni qo'shish</div>
+
+      <div class="ac-rule">
+        <span class="ac-tag ac-tag-def">Aksioma 3.1 — Klassik mexanikada fazo va vaqt absolyutligi</span><br>
+        Nyuton mexanikasida vaqt oralig'i ($\Delta t = \Delta t'$) va ikki nuqta orasidagi masofa ($l = l'$) barcha sanoq sistemalarida bir xil (invariant) deb qabul qilinadi.
+      </div>
+
+      <div class="ac-thm">
+        <span class="ac-tag ac-tag-thm">Teorema 3.1 — Galiley almashtirishlari va tezliklarni qo'shish qonuni</span><br>
+        Qo'zg'almas $K$ sanoq sistemasiga nisbatan $\vec{v}_0 = \text{const}$ tezlik bilan ilgarilanma harakatlanayotgan $K'$ sanoq sistemasida moddiy nuqtaning tezligi $\vec{v}'$ bo'lsa, uning $K$ sistemaga nisbatan tezligi $\vec{v} = \vec{v}' + \vec{v}_0$ ga, tezlanishi esa $\vec{a} = \vec{a}'$ ga teng.
+      </div>
+
+      <div class="ac-proof">
+        <b>1. Koordinata, tezlik va tezlanish almashtirishlarini keltirib chiqarish:</b><br>
+        $t = 0$ momentda $K$ va $K'$ sistemalarning koordinata boshlari ustma-ust tushsin ($O \equiv O'$). $t$ vaqt o'tgach, $O'$ nuqtaning $K$ sistemadagi radius-vektori $\vec{r}_{O'} = \vec{v}_0 t$ bo'ladi. Vektorlarni qo'shish uchburchak qoidasidan:
+        $$\vec{r} = \vec{r}' + \vec{v}_0 t \quad \Rightarrow \quad x = x' + v_{0x}t, \quad y = y' + v_{0y}t, \quad z = z' + v_{0z}t$$
+        Tenglikning ikkala tomonidan $t$ bo'yicha hosila olamiz (yoki $\Delta\vec{r} = \Delta\vec{r}' + \vec{v}_0\Delta t$ ni $\Delta t$ ga bo'lamiz):
+        $$\vec{v} = \frac{d\vec{r}}{dt} = \frac{d\vec{r}'}{dt} + \vec{v}_0 \quad \Rightarrow \quad \vec{v} = \vec{v}' + \vec{v}_0, \qquad \vec{v}' = \vec{v} - \vec{v}_0$$
+        <b>Tezlanishning invariantligini isbotlash:</b> Tezlik tengligidan yana bir marta vaqt bo'yicha hosila olamiz ($\vec{v}_0 = \text{const} \Rightarrow \frac{d\vec{v}_0}{dt} = 0$):
+        $$\vec{a} = \frac{d\vec{v}}{dt} = \frac{d\vec{v}'}{dt} + \frac{d\vec{v}_0}{dt} = \vec{a}' + 0 \quad \Rightarrow \quad \vec{a} = \vec{a}'$$
+      </div>
+
+      <div class="ac-proof">
         <b>2. Ikki o'lchovli ($XOY$) tekislikda $\varphi$ burchak ostida tezliklarni qo'shish:</b><br>
-        $OX$ o'qini $\vec{v}_1$ yo'nalishi bo'yicha yo'naltiramiz. Unga $\varphi$ burchak ostida yo'nalgan $\vec{v}'$ (yoki $\vec{v}_2$) tezlik proyeksiyalari:
-        $$v_x = v_1 + v_2 \cos\varphi, \qquad v_y = v_2 \sin\varphi$$
-        Natijaviy tezlik moduli $v = \sqrt{v_x^2 + v_y^2}$ formuladan $\cos^2\varphi + \sin^2\varphi = 1$ ayniyatni qo'llab keltirib chiqariladi:
-        $$v = \sqrt{(v_1 + v_2\cos\varphi)^2 + (v_2\sin\varphi)^2} = \sqrt{v_1^2 + 2v_1v_2\cos\varphi + v_2^2(\cos^2\varphi + \sin^2\varphi)} = \sqrt{v_1^2 + v_2^2 + 2v_1v_2\cos\varphi}$$
-        Yo'nalish burchagi $\theta$: $\tan\theta = \frac{v_y}{v_x} = \frac{v_2\sin\varphi}{v_1 + v_2\cos\varphi}$.<br>
-        <i>Xususiy hollar:</i> $\varphi = 0^\circ \Rightarrow v = v_1 + v_2$; $\varphi = 180^\circ \Rightarrow v = |v_1 - v_2|$; $\varphi = 90^\circ \Rightarrow v = \sqrt{v_1^2 + v_2^2}$.
+        $OX$ o'qini $\vec{v}_1$ bo'ylab yo'naltirib, unga $\varphi$ burchak ostidagi $\vec{v}_2$ tezlikni proyeksiyalaymiz:
+        $$v_x = v_1 + v_2\cos\varphi, \qquad v_y = v_2\sin\varphi$$
+        Natijaviy tezlik moduli va $OX$ o'qidan og'ish burchagi ($\theta$):
+        $$v = \sqrt{v_x^2 + v_y^2} = \sqrt{(v_1 + v_2\cos\varphi)^2 + (v_2\sin\varphi)^2} = \sqrt{v_1^2 + v_2^2 + 2v_1v_2\cos\varphi}$$
+        $$\tan\theta = \frac{v_y}{v_x} = \frac{v_2\sin\varphi}{v_1 + v_2\cos\varphi}$$
       </div>
 
-      <p style="font-weight:600; margin-top:10px;">Model 1. Sanoq sistemasi va nisbiy tezliklar ($K$, $K'$):</p>
-      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;" id="relObsBtns">
-        <button class="m-btn active" data-obs="earth">Sanoq jismi: Yer ($K$)</button>
-        <button class="m-btn" data-obs="train">Sanoq jismi: Poyezd ($K'$)</button>
-        <button class="m-btn" data-obs="pass">Sanoq jismi: Yo'lovchi</button>
-      </div>
-      <canvas id="relCanvas" class="m-cnv" width="600" height="160"></canvas>
-      <div style="margin:6px 0;">
-        <label style="display:flex; justify-content:space-between; font-size:0.88rem;">
-          <span>$K'$ sistema (poyezd) tezligi ($v_1$):</span> <b id="v1Val">+12 m/s</b>
-        </label>
-        <input type="range" id="v1Slider" min="-20" max="20" value="12" style="width:100%;">
-      </div>
-      <div style="margin:6px 0;">
-        <label style="display:flex; justify-content:space-between; font-size:0.88rem;">
-          <span>Jismning $K'$ ga nisbatan tezligi ($v'$):</span> <b id="v2Val">+5 m/s</b>
-        </label>
-        <input type="range" id="v2Slider" min="-10" max="10" value="5" style="width:100%;">
-      </div>
-      <div id="relInfo" class="m-stat"></div>
-    </div>
-    <div class="m-box">
-      <div class="m-h">§ 3. Trayektoriya, yo'l ($l$) va ko'chish ($s$) munosabati</div>
-      <p><b>Ta'rif 4.</b> Moddiy nuqtaning fazoda chizgan uzluksiz chizig'i <b>trayektoriya</b>, shu trayektoriyaning uzunligi esa <b>bosib o'tilgan yo'l</b> ($l \ge 0$, skalyar) deyiladi.</p>
-
-      <div class="m-der">
-        <b>Yo'l va ko'chish moduli tengsizligini ($l \ge s$) keltirib chiqarish:</b><br>
-        Egri trayektoriyani $n$ ta elementar $\Delta\vec{r}_i$ ko'chishlarga ajratamiz. Har bir elementar kesma uzunligi $\Delta l_i = |\Delta\vec{r}_i|$ ga teng ($n \to \infty$ da). To'liq yo'l va natijaviy ko'chish:
-        $$l = \sum_{i=1}^{n} \Delta l_i = \sum_{i=1}^{n} |\Delta\vec{r}_i|, \qquad \vec{s} = \sum_{i=1}^{n} \Delta\vec{r}_i$$
-        Vektorlar yig'indisi uchun uchburchak tengsizligiga ko'ra $|\vec{a} + \vec{b}| \le |\vec{a}| + |\vec{b}|$. Buni $n$ ta elementar vektor uchun qo'llasak:
-        $$s = \left|\sum_{i=1}^{n} \Delta\vec{r}_i\right| \le \sum_{i=1}^{n} |\Delta\vec{r}_i| = l \quad \Rightarrow \quad l \ge s$$
-        <i>Xulosa:</i> $l = s$ tenglik faqat $\Delta\vec{r}_i$ vektorlar bir xil yo'nalishga ega bo'lganda (yo'nalish o'zgarmas to'g'ri chiziqli harakatda) o'rinli. Yopiq trayektoriyada ($M \equiv M_0$) esa $s = 0$, lekin $l > 0$.
+      <div class="ac-model">
+        <div class="ac-mtitle">Model 2. Sanoq sistemalari ($K$ va $K'$) va nisbiy tezliklar (1D)</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;" id="relObsBtns">
+          <button class="ac-btn active" data-obs="earth">Sanoq sistemasi: Yer ($K$)</button>
+          <button class="ac-btn" data-obs="train">Sanoq sistemasi: Vagon ($K'$)</button>
+          <button class="ac-btn" data-obs="pass">Sanoq sistemasi: Moddiy nuqta</button>
+        </div>
+        <canvas id="relCanvas" class="ac-cnv" width="600" height="175"></canvas>
+        <div style="margin:6px 0;">
+          <label style="display:flex; justify-content:space-between; font-size:0.87rem;">
+            <span>$K'$ sistema tezligi ($v_0$):</span> <b id="v1Val">+12 m/s</b>
+          </label>
+          <input type="range" id="v1Slider" min="-20" max="20" value="12" style="width:100%;">
+        </div>
+        <div style="margin:6px 0;">
+          <label style="display:flex; justify-content:space-between; font-size:0.87rem;">
+            <span>Nuqtaning $K'$ ga nisbatan tezligi ($v'$):</span> <b id="v2Val">+5 m/s</b>
+          </label>
+          <input type="range" id="v2Slider" min="-10" max="10" value="5" style="width:100%;">
+        </div>
+        <div id="relInfo" class="ac-stat"></div>
       </div>
 
-      <p style="font-weight:600; margin-top:10px;">Model 2. 2D koordinata tekisligida erkin trayektoriya konstruktori ($XOY$):</p>
-      <p style="font-size:0.86rem; opacity:0.85;">Koordinata tekisligida sichqoncha yoki barmoq bilan ixtiyoriy egri chiziq chizing (1 katak = 1 m):</p>
-      <div style="display:flex; gap:6px; flex-wrap:wrap; margin:6px 0;">
-        <button class="m-btn m-btn-p" id="playPathBtn">▶ Jismni harakatlantirish</button>
-        <button class="m-btn" id="closePathBtn">Yopiq trayektoriya ($s = 0$)</button>
-        <button class="m-btn" id="clearPathBtn">Tozalash</button>
-      </div>
-      <canvas id="pathCanvas" class="m-cnv" width="600" height="300"></canvas>
-      <div class="m-grid" id="pathStats">
-        <div class="m-stat">Yo'l: <b>$l = 0.00\text{ m}$</b></div>
-        <div class="m-stat">Ko'chish: <b>$s = 0.00\text{ m}$</b></div>
-        <div class="m-stat">Proyeksiyalar: <b>$s_x = 0, s_y = 0$</b></div>
-        <div class="m-stat">Burchak ($OX$): <b>$\alpha = 0^\circ$</b></div>
+      <div class="ac-model">
+        <div class="ac-mtitle">Model 3. 2D Tekislikda tezlik vektorlarini $\varphi$ burchak ostida qo'shish (Daryo va qayiq)</div>
+        <canvas id="riverCanvas" class="ac-cnv" width="600" height="220"></canvas>
+        <div style="margin:6px 0;">
+          <label style="display:flex; justify-content:space-between; font-size:0.87rem;">
+            <span>Oqim tezligi ($v_1$, $OX$ bo'ylab):</span> <b id="rv1Val">3.0 m/s</b>
+          </label>
+          <input type="range" id="rv1Slider" min="0" max="8" step="0.5" value="3" style="width:100%;">
+        </div>
+        <div style="margin:6px 0;">
+          <label style="display:flex; justify-content:space-between; font-size:0.87rem;">
+            <span>Qayiqning suvga nisbatan tezligi ($v_2$):</span> <b id="rv2Val">4.0 m/s</b>
+          </label>
+          <input type="range" id="rv2Slider" min="1" max="10" step="0.5" value="4" style="width:100%;">
+        </div>
+        <div style="margin:6px 0;">
+          <label style="display:flex; justify-content:space-between; font-size:0.87rem;">
+            <span>Yo'nalish burchagi ($\varphi$):</span> <b id="rAngVal">90°</b>
+          </label>
+          <input type="range" id="rAngSlider" min="0" max="180" step="5" value="90" style="width:100%;">
+        </div>
+        <div id="riverInfo" class="ac-stat"></div>
       </div>
     </div>
-    <div class="m-box">
-      <div class="m-h">§ 4. Masalalar va matematik tahlil</div>
+    <div class="ac-sec">
+      <div class="ac-h">§ 4. Masalalar (osondan qiyinga qarab)</div>
 
-      <div style="margin-bottom:12px;">
-        <b>1-daraja.</b> Moddiy nuqta $A(-2; 3)\text{ m}$ nuqtadan $B(4; 11)\text{ m}$ nuqtaga ko'chdi. Ko'chish proyeksiyalari ($s_x, s_y$), moduli ($s$) va $OX$ o'qi bilan tashkil etgan burchagini ($\alpha$) toping.<br>
-        <button class="m-btn" style="margin-top:6px;" data-sol="sol1">Yechimni ko'rish</button>
-        <div class="m-sol" id="sol1">
-          <b>1) Proyeksiyalar:</b> $s_x = x_B - x_A = 4 - (-2) = 6\text{ m}$, $\quad s_y = y_B - y_A = 11 - 3 = 8\text{ m}$.<br>
-          <b>2) Ko'chish moduli:</b> $s = \sqrt{s_x^2 + s_y^2} = \sqrt{6^2 + 8^2} = \sqrt{36 + 64} = 10\text{ m}$.<br>
-          <b>3) Yo'nalish burchagi:</b> $\tan\alpha = \frac{s_y}{s_x} = \frac{8}{6} = \frac{4}{3} \Rightarrow \alpha = \arctan\left(\frac{4}{3}\right) \approx 53.1^\circ$.
+      <div style="margin-bottom:14px;">
+        <span class="ac-tag ac-tag-def">1-daraja (Boshlang'ich)</span><br>
+        Moddiy nuqta tekislikda $A(-3; 2)\text{ m}$ nuqtadan $B(5; 8)\text{ m}$ nuqtaga to'g'ri chiziq bo'ylab ko'chdi. Ko'chish proyeksiyalarini ($s_x, s_y$), modulini ($s$) va $OX$ o'qi bilan tashkil etgan burchagini ($\alpha$) aniqlang.<br>
+        <button class="ac-btn" style="margin-top:6px;" data-sol="sol1">Yechimni ko'rish</button>
+        <div class="ac-sol" id="sol1">
+          <b>1) Ko'chish proyeksiyalari:</b><br>
+          $s_x = x_B - x_A = 5 - (-3) = 8\text{ m}$, $\qquad s_y = y_B - y_A = 8 - 2 = 6\text{ m}$.<br>
+          <b>2) Ko'chish moduli:</b><br>
+          $s = \sqrt{s_x^2 + s_y^2} = \sqrt{8^2 + 6^2} = \sqrt{64 + 36} = 10\text{ m}$.<br>
+          <b>3) Yo'nalish burchagi:</b><br>
+          $\tan\alpha = \frac{s_y}{s_x} = \frac{6}{8} = 0.75 \quad \Rightarrow \quad \alpha = \arctan(0.75) \approx 36.9^\circ$.
         </div>
       </div>
 
-      <div style="margin-bottom:12px;">
-        <b>2-daraja.</b> Qayiq tinch suvda $v_1 = 4\text{ m/s}$ tezlik bilan oqimga perpendikulyar ($\varphi = 90^\circ$) yo'nalishda suzmoqda. Oqim tezligi $v_2 = 3\text{ m/s}$ bo'lsa, qayiqning qirg'oqqa nisbatan tezligi ($v$) va og'ish burchagini ($\theta$) keltirib chiqaring.<br>
-        <button class="m-btn" style="margin-top:6px;" data-sol="sol2">Yechimni ko'rish</button>
-        <div class="m-sol" id="sol2">
-          <b>1) Kosinuslar teoremasidan ($\varphi = 90^\circ \Rightarrow \cos 90^\circ = 0$):</b><br>
-          $v = \sqrt{v_1^2 + v_2^2 + 2v_1v_2\cos 90^\circ} = \sqrt{v_1^2 + v_2^2} = \sqrt{4^2 + 3^2} = 5\text{ m/s}$.<br>
-          <b>2) Og'ish burchagi:</b> $\tan\theta = \frac{v_2}{v_1} = \frac{3}{4} = 0.75 \Rightarrow \theta \approx 36.9^\circ$.
+      <div style="margin-bottom:14px;">
+        <span class="ac-tag ac-tag-def">2-daraja (O'rta)</span><br>
+        Kengligi $d = 120\text{ m}$ bo'lgan daryoda oqim tezligi $v_1 = 3\text{ m/s}$. Qayiqning tinch suvdagi tezligi $v_2 = 5\text{ m/s}$ bo'lsa: a) qayiq eng qisqa masofa bo'ylab narigi qirg'oqqa o'tishi uchun oqimga nisbatan qanday $\varphi$ burchak ostida yo'nalishi kerak; b) kechib o'tish vaqti ($t$) qanchaga teng?<br>
+        <button class="ac-btn" style="margin-top:6px;" data-sol="sol2">Yechimni ko'rish</button>
+        <div class="ac-sol" id="sol2">
+          <b>1) Eng qisqa yo'l sharti ($v_x = 0$):</b><br>
+          Natijaviy tezlik $\vec{v} = \vec{v}_1 + \vec{v}_2$ qirg'oqqa perpendikulyar ($OY$ bo'ylab) bo'lishi uchun $OX$ o'qidagi proyeksiya nolga teng bo'lishi shart:
+          $$v_x = v_1 + v_2\cos\varphi = 0 \quad \Rightarrow \quad \cos\varphi = -\frac{v_1}{v_2} = -\frac{3}{5} = -0.6 \quad \Rightarrow \quad \varphi = 126.9^\circ$$
+          <b>2) Perpendikulyar tezlik va vaqt:</b><br>
+          $v_y = \sqrt{v_2^2 - v_1^2} = \sqrt{5^2 - 3^2} = 4\text{ m/s}$, $\qquad t = \frac{d}{v_y} = \frac{120}{4} = 30\text{ s}$.
         </div>
       </div>
 
-      <div style="margin-bottom:12px;">
-        <b>3-daraja.</b> Radiusi $R$ bo'lgan aylana bo'ylab harakatlanayotgan moddiy nuqta markaziy burchagi $\varphi$ ga teng yoyni bosib o'tdi. Bosib o'tilgan yo'l ($l$) va ko'chish moduli ($s$) formulasini keltirib chiqaring hamda $R = 10\text{ m}$, $\varphi = 120^\circ$ uchun hisoblang.<br>
-        <button class="m-btn" style="margin-top:6px;" data-sol="sol3">Yechimni ko'rish</button>
-        <div class="m-sol" id="sol3">
-          <b>1) Yo'l formulasi:</b> Yoy uzunligi markaziy burchakning radian o'lchoviga proporsional: $l = R\varphi_{\text{rad}} = \frac{\pi R \varphi^\circ}{180^\circ}$.<br>
-          <b>2) Ko'chish formulasi:</b> Yon tomonlari $R$ va uchidagi burchagi $\varphi$ bo'lgan teng yonli uchburchak asosini kosinuslar teoremasidan topamiz:<br>
-          $s = \sqrt{R^2 + R^2 - 2R^2\cos\varphi} = R\sqrt{2(1 - \cos\varphi)} = R\sqrt{2 \cdot 2\sin^2\frac{\varphi}{2}} = 2R\sin\frac{\varphi}{2}$.<br>
-          <b>3) Hisoblash ($R = 10\text{ m}, \varphi = 120^\circ$):</b><br>
-          $l = \frac{\pi \cdot 10 \cdot 120^\circ}{180^\circ} = \frac{20\pi}{3} \approx 20.94\text{ m}$, $\quad s = 2 \cdot 10 \cdot \sin 60^\circ = 20 \cdot \frac{\sqrt{3}}{2} = 10\sqrt{3} \approx 17.32\text{ m}$.
+      <div style="margin-bottom:14px;">
+        <span class="ac-tag ac-tag-thm">3-daraja (Murakkab)</span><br>
+        Moddiy nuqtaning $XOY$ tekislikdagi harakat tenglamalari $x(t) = 4\cos(\omega t)$ va $y(t) = 3\sin(\omega t)$ ko'rinishida berilgan (bu yerda $\omega = \frac{\pi}{6}\text{ rad/s}$, uzunliklar metrda). a) Trayektoriya tenglamasini keltirib chiqaring; b) $t_1 = 0$ dan $t_2 = 3\text{ s}$ gacha bo'lgan vaqtda nuqta ko'chishining modulini toping.<br>
+        <button class="ac-btn" style="margin-top:6px;" data-sol="sol3">Yechimni ko'rish</button>
+        <div class="ac-sol" id="sol3">
+          <b>1) Trayektoriya tenglamasi ($t$ parametrni yo'qotish):</b><br>
+          Tenglamalardan $\cos(\omega t) = \frac{x}{4}$ va $\sin(\omega t) = \frac{y}{3}$ ni topib, $\cos^2(\omega t) + \sin^2(\omega t) = 1$ trigonometrik ayniyatga qo'yamiz:
+          $$\frac{x^2}{4^2} + \frac{y^2}{3^2} = 1 \quad \Rightarrow \quad \frac{x^2}{16} + \frac{y^2}{9} = 1$$
+          Trayektoriya yarim o'qlari $a = 4\text{ m}$ va $b = 3\text{ m}$ bo'lgan ellipsdir.<br>
+          <b>2) Ko'chish moduli:</b><br>
+          $t_1 = 0$ da: $x_1 = 4\cos 0 = 4\text{ m}$, $y_1 = 3\sin 0 = 0$.<br>
+          $t_2 = 3\text{ s}$ da ($\omega t_2 = \frac{\pi}{6}\cdot 3 = \frac{\pi}{2}$): $x_2 = 4\cos\frac{\pi}{2} = 0$, $y_2 = 3\sin\frac{\pi}{2} = 3\text{ m}$.<br>
+          $s = \sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2} = \sqrt{(0 - 4)^2 + (3 - 0)^2} = 5\text{ m}$.
         </div>
       </div>
 
       <div>
-        <b>4-daraja.</b> Radiusi $R = 2\text{ m}$ bo'lgan g'ildirak gorizontal tekislikda sirpanmasdan yarim aylanish ($\varphi = \pi$) qildi. G'ildirakning yerga tegib turgan $A$ nuqtasi ko'chishining modulini ($s_A$) keltirib chiqaring.<br>
-        <button class="m-btn" style="margin-top:6px;" data-sol="sol4">Yechimni ko'rish</button>
-        <div class="m-sol" id="sol4">
-          <b>1) Gorizontal siljish ($s_x$):</b> Sirpanmasdan yarim aylanishda g'ildirak markazi yarim aylana uzunligiga teng masofaga siljiydi: $s_x = \pi R$.<br>
-          <b>2) Vertikal siljish ($s_y$):</b> Eng pastki nuqta eng yuqori nuqtaga ko'tariladi, demak vertikal ko'chish diametrga teng: $s_y = 2R$.<br>
-          <b>3) Natijaviy ko'chish:</b> $s_A = \sqrt{s_x^2 + s_y^2} = \sqrt{(\pi R)^2 + (2R)^2} = R\sqrt{\pi^2 + 4}$.<br>
-          $R = 2\text{ m}$ da: $s_A = 2\sqrt{9.87 + 4} = 2\sqrt{13.87} \approx 7.45\text{ m}$.
+        <span class="ac-tag ac-tag-thm">4-daraja (Olimpiada / Irodov)</span><br>
+        Ikki moddiy nuqta $t = 0$ momentda koordinata boshidan o'zaro $\varphi = 60^\circ$ burchak ostida $v_1 = 3\text{ m/s}$ va $v_2 = 8\text{ m/s}$ o'zgarmas tezliklar bilan harakatlana boshladi. Birinchi nuqtaning ikkinchi nuqtaga nisbatan tezligi modulini ($v_{12}$) va $t = 5\text{ s}$ momentda ular orasidagi masofani ($r_{12}$) aniqlang.<br>
+        <button class="ac-btn" style="margin-top:6px;" data-sol="sol4">Yechimni ko'rish</button>
+        <div class="ac-sol" id="sol4">
+          <b>1) Nisbiy tezlik vektorini keltirib chiqarish:</b><br>
+          Ikkinchi nuqtaga bog'langan $K'$ sanoq sistemasida birinchi nuqtaning tezligi:
+          $$\vec{v}_{12} = \vec{v}_1 - \vec{v}_2$$
+          Kosinuslar teoremasiga ko'ra ($\cos 60^\circ = 0.5$):
+          $$v_{12} = \sqrt{v_1^2 + v_2^2 - 2v_1v_2\cos\varphi} = \sqrt{3^2 + 8^2 - 2\cdot 3\cdot 8\cdot 0.5} = \sqrt{9 + 64 - 24} = \sqrt{49} = 7\text{ m/s}$$
+          <b>2) $t = 5\text{ s}$ momentdagi masofa:</b><br>
+          Nisbiy harakat tekis bo'lgani uchun:
+          $$r_{12} = v_{12} \cdot t = 7 \cdot 5 = 35\text{ m}$$
         </div>
       </div>
     </div>
 
-    <div class="m-box">
-      <div class="m-h">§ 5. Nazorat savollari</div>
+    <div class="ac-sec">
+      <div class="ac-h">§ 5. Nazorat savollari (Test)</div>
       <div id="quizBox"></div>
     </div>
   `,
   onRender(root) {
-    // 1. Yechim tugmalari
+    // Yechim tugmalari
     root.querySelectorAll("[data-sol]").forEach(btn => {
       btn.addEventListener("click", () => {
         const box = root.querySelector("#" + btn.getAttribute("data-sol"));
@@ -173,109 +262,14 @@ window.CURRENT_TOPIC = {
       });
     });
 
-    // 2. MODEL 1: Nisbiy tezliklar (K va K')
-    const relCnv = root.querySelector("#relCanvas");
-    const rCtx = relCnv.getContext("2d");
-    let obs = "earth";
-    let v1 = 12, v2 = 5;
-    let xTrain = 200, xPass = 60, xTree = 0;
-
-    const v1S = root.querySelector("#v1Slider");
-    const v2S = root.querySelector("#v2Slider");
-    const v1Val = root.querySelector("#v1Val");
-    const v2Val = root.querySelector("#v2Val");
-    const relInfo = root.querySelector("#relInfo");
-
-    function updateRelInfo() {
-      v1Val.textContent = (v1 >= 0 ? "+" : "") + v1 + " m/s";
-      v2Val.textContent = (v2 >= 0 ? "+" : "") + v2 + " m/s";
-      const vEarth = v1 + v2;
-      if (obs === "earth") {
-        relInfo.innerHTML = `<b>Sanoq jismi — Yer ($K$):</b> $v_{\\text{yer}} = 0$, $v_{K'} = ${v1}\\text{ m/s}$, $v_{\\text{jism}} = v_1 + v' = ${vEarth}\\text{ m/s}$.`;
-      } else if (obs === "train") {
-        relInfo.innerHTML = `<b>Sanoq jismi — Poyezd ($K'$):</b> $v_{\\text{yer}} = ${-v1}\\text{ m/s}$, $v_{K'} = 0$, $v_{\\text{jism}} = v' = ${v2}\\text{ m/s}$.`;
-      } else {
-        relInfo.innerHTML = `<b>Sanoq jismi — Yo'lovchi:</b> $v_{\\text{yer}} = ${-vEarth}\\text{ m/s}$, $v_{K'} = ${-v2}\\text{ m/s}$, $v_{\\text{jism}} = 0$.`;
-      }
-    }
-
-    root.querySelectorAll("#relObsBtns .m-btn").forEach(b => {
-      b.addEventListener("click", () => {
-        root.querySelectorAll("#relObsBtns .m-btn").forEach(x => x.classList.remove("active"));
-        b.classList.add("active");
-        obs = b.getAttribute("data-obs");
-        updateRelInfo();
-      });
-    });
-
-    v1S.addEventListener("input", () => { v1 = Number(v1S.value); updateRelInfo(); });
-    v2S.addEventListener("input", () => { v2 = Number(v2S.value); updateRelInfo(); });
-    updateRelInfo();
-
-    function drawArrow(ctx, x, y, dx, color) {
-      if (Math.abs(dx) < 2) return;
-      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dx, y); ctx.stroke();
-      const s = dx > 0 ? 1 : -1;
-      ctx.beginPath(); ctx.moveTo(x + dx, y);
-      ctx.lineTo(x + dx - 7 * s, y - 4); ctx.lineTo(x + dx - 7 * s, y + 4); ctx.fill();
-    }
-
-    let animId1;
-    function loopRel() {
-      if (!document.body.contains(relCnv)) return;
-      const w = relCnv.width, h = relCnv.height;
-      rCtx.clearRect(0, 0, w, h);
-
-      const vEarth = v1 + v2;
-      const dt = 0.04;
-      if (obs === "earth") {
-        xTrain = (xTrain + v1 * dt * 15 + w) % w;
-        xPass = (xPass + v2 * dt * 15 + 180) % 180;
-      } else if (obs === "train") {
-        xTree = (xTree - v1 * dt * 15 + w) % w;
-        xPass = (xPass + v2 * dt * 15 + 180) % 180;
-      } else {
-        xTree = (xTree - vEarth * dt * 15 + w) % w;
-        xTrain = (xTrain - v2 * dt * 15 + w) % w;
-      }
-
-      // Yer chizig'i va ustunlar
-      rCtx.strokeStyle = "#475569"; rCtx.lineWidth = 2;
-      rCtx.beginPath(); rCtx.moveTo(0, 132); rCtx.lineTo(w, 132); rCtx.stroke();
-      for (let i = 0; i < 4; i++) {
-        const tx = (xTree + i * 160) % w;
-        rCtx.fillStyle = "#10b981"; rCtx.fillRect(tx - 2, 108, 4, 24);
-        rCtx.beginPath(); rCtx.arc(tx, 104, 11, 0, Math.PI * 2); rCtx.fill();
-      }
-
-      // K' (Vagon)
-      const trainX = obs === "earth" ? xTrain : (obs === "train" ? 200 : xTrain);
-      rCtx.strokeStyle = "#38bdf8"; rCtx.lineWidth = 2.5;
-      rCtx.strokeRect(trainX, 62, 190, 62);
-      rCtx.fillStyle = "rgba(56,189,248,0.12)"; rCtx.fillRect(trainX, 62, 190, 62);
-      const relTrainV = obs === "earth" ? v1 : (obs === "train" ? 0 : -v2);
-      drawArrow(rCtx, trainX + 95, 50, relTrainV * 3, "#38bdf8");
-
-      // Jism (Yo'lovchi)
-      const px = trainX + 10 + xPass;
-      rCtx.fillStyle = "#f59e0b";
-      rCtx.beginPath(); rCtx.arc(px, 95, 6, 0, Math.PI * 2); rCtx.fill();
-      rCtx.fillRect(px - 3, 102, 6, 18);
-      const relPassV = obs === "earth" ? vEarth : (obs === "train" ? v2 : 0);
-      drawArrow(rCtx, px, 82, relPassV * 3, "#f59e0b");
-
-      animId1 = requestAnimationFrame(loopRel);
-    }
-    loopRel();
-    // 3. MODEL 2: 2D Erkin trayektoriya konstruktori
+    // MODEL 1: 2D Tekislikda erkin trayektoriya konstruktori (XOY)
     const pCnv = root.querySelector("#pathCanvas");
     const pCtx = pCnv.getContext("2d");
     const pStats = root.querySelector("#pathStats");
     let pts = [];
     let drawing = false;
     let animProg = -1;
-    const GRID = 30; // 30 px = 1 m
+    const GRID = 30;
 
     function getPos(e) {
       const rect = pCnv.getBoundingClientRect();
@@ -296,15 +290,15 @@ window.CURRENT_TOPIC = {
       if (pts.length >= 2) {
         const p0 = pts[0], pn = pts[pts.length - 1];
         sx = (pn.x - p0.x) / GRID;
-        sy = -(pn.y - p0.y) / GRID; // Y o'qi yuqoriga musbat
+        sy = -(pn.y - p0.y) / GRID;
         s = Math.hypot(sx, sy);
         ang = s > 0.01 ? (Math.atan2(sy, sx) * 180 / Math.PI) : 0;
       }
       pStats.innerHTML = `
-        <div class="m-stat">Yo'l: <b>l = ${l.toFixed(2)} m</b></div>
-        <div class="m-stat">Ko'chish: <b>s = ${s.toFixed(2)} m</b></div>
-        <div class="m-stat">Proyeksiyalar: <b>sₓ = ${sx.toFixed(2)} m, sᵧ = ${sy.toFixed(2)} m</b></div>
-        <div class="m-stat">Burchak (OX): <b>α = ${ang.toFixed(1)}°</b></div>
+        <div class="ac-stat">Yo'l: <b>l = ${l.toFixed(2)} m</b></div>
+        <div class="ac-stat">Ko'chish: <b>s = ${s.toFixed(2)} m</b></div>
+        <div class="ac-stat">Proyeksiyalar: <b>sₓ = ${sx.toFixed(2)} m, sᵧ = ${sy.toFixed(2)} m</b></div>
+        <div class="ac-stat">Burchak (OX): <b>α = ${ang.toFixed(1)}°</b></div>
       `;
     }
 
@@ -314,14 +308,12 @@ window.CURRENT_TOPIC = {
       const oy = Math.floor(h / (2 * GRID)) * GRID;
       pCtx.clearRect(0, 0, w, h);
 
-      // To'r (kataklar)
       pCtx.strokeStyle = "rgba(148,163,184,0.14)";
       pCtx.lineWidth = 1;
       for (let x = 0; x <= w; x += GRID) { pCtx.beginPath(); pCtx.moveTo(x, 0); pCtx.lineTo(x, h); pCtx.stroke(); }
       for (let y = 0; y <= h; y += GRID) { pCtx.beginPath(); pCtx.moveTo(0, y); pCtx.lineTo(w, y); pCtx.stroke(); }
 
-      // Koordinata o'qlari OX va OY
-      pCtx.strokeStyle = "rgba(148,163,184,0.5)";
+      pCtx.strokeStyle = "rgba(148,163,184,0.55)";
       pCtx.lineWidth = 1.6;
       pCtx.beginPath(); pCtx.moveTo(0, oy); pCtx.lineTo(w, oy); pCtx.stroke();
       pCtx.beginPath(); pCtx.moveTo(ox, 0); pCtx.lineTo(ox, h); pCtx.stroke();
@@ -330,7 +322,6 @@ window.CURRENT_TOPIC = {
 
       if (pts.length === 0) return;
 
-      // Trayektoriya (l)
       pCtx.strokeStyle = "#38bdf8";
       pCtx.lineWidth = 3;
       pCtx.beginPath();
@@ -338,20 +329,16 @@ window.CURRENT_TOPIC = {
       for (let i = 1; i < pts.length; i++) pCtx.lineTo(pts[i].x, pts[i].y);
       pCtx.stroke();
 
-      // Ko'chish vektori (s) va proyeksiyalar
       if (pts.length >= 2) {
         const p0 = pts[0], pn = pts[pts.length - 1];
-        // Proyeksiyalar shtrix chiziqlari
         pCtx.setLineDash([4, 4]);
         pCtx.strokeStyle = "rgba(245,158,11,0.55)";
         pCtx.lineWidth = 1.5;
         pCtx.beginPath(); pCtx.moveTo(p0.x, p0.y); pCtx.lineTo(pn.x, p0.y); pCtx.lineTo(pn.x, pn.y); pCtx.stroke();
         pCtx.setLineDash([]);
 
-        // Ko'chish vektori
         const dx = pn.x - p0.x, dy = pn.y - p0.y;
-        const len = Math.hypot(dx, dy);
-        if (len > 3) {
+        if (Math.hypot(dx, dy) > 3) {
           pCtx.strokeStyle = "#f59e0b"; pCtx.fillStyle = "#f59e0b"; pCtx.lineWidth = 2.6;
           pCtx.beginPath(); pCtx.moveTo(p0.x, p0.y); pCtx.lineTo(pn.x, pn.y); pCtx.stroke();
           const a = Math.atan2(dy, dx);
@@ -362,7 +349,6 @@ window.CURRENT_TOPIC = {
         }
       }
 
-      // Boshlang'ich va oxirgi nuqtalar
       pCtx.fillStyle = "#10b981";
       pCtx.beginPath(); pCtx.arc(pts[0].x, pts[0].y, 5, 0, Math.PI * 2); pCtx.fill();
       if (pts.length >= 2) {
@@ -371,7 +357,6 @@ window.CURRENT_TOPIC = {
         pCtx.beginPath(); pCtx.arc(pn.x, pn.y, 5, 0, Math.PI * 2); pCtx.fill();
       }
 
-      // Harakatlanayotgan jism animatsiyasi
       if (animProg >= 0 && animProg < pts.length) {
         const cur = pts[Math.floor(animProg)];
         pCtx.fillStyle = "#ffffff";
@@ -380,11 +365,8 @@ window.CURRENT_TOPIC = {
     }
 
     function startDraw(e) {
-      e.preventDefault();
-      drawing = true;
-      animProg = -1;
-      pts = [getPos(e)];
-      calcPath(); drawPath();
+      e.preventDefault(); drawing = true; animProg = -1;
+      pts = [getPos(e)]; calcPath(); drawPath();
     }
     function moveDraw(e) {
       if (!drawing) return;
@@ -392,8 +374,7 @@ window.CURRENT_TOPIC = {
       const p = getPos(e);
       const last = pts[pts.length - 1];
       if (Math.hypot(p.x - last.x, p.y - last.y) >= 4) {
-        pts.push(p);
-        calcPath(); drawPath();
+        pts.push(p); calcPath(); drawPath();
       }
     }
     function endDraw() { drawing = false; }
@@ -408,14 +389,9 @@ window.CURRENT_TOPIC = {
     root.querySelector("#clearPathBtn").addEventListener("click", () => {
       pts = []; animProg = -1; calcPath(); drawPath();
     });
-
     root.querySelector("#closePathBtn").addEventListener("click", () => {
-      if (pts.length >= 2) {
-        pts.push({ x: pts[0].x, y: pts[0].y });
-        calcPath(); drawPath();
-      }
+      if (pts.length >= 2) { pts.push({ x: pts[0].x, y: pts[0].y }); calcPath(); drawPath(); }
     });
-
     root.querySelector("#playPathBtn").addEventListener("click", () => {
       if (pts.length < 2) return;
       animProg = 0;
@@ -429,48 +405,279 @@ window.CURRENT_TOPIC = {
       }
       stepAnim();
     });
-
     drawPath();
+    // MODEL 2: Sanoq sistemalari (K va K') simulyatori
+    const relCnv = root.querySelector("#relCanvas");
+    const rCtx = relCnv.getContext("2d");
+    let obs = "earth";
+    let v0 = 12, vp = 5;
+    let xTrain = 180, xPass = 70, xGround = 0;
 
-    // 4. Nazorat savollari
+    const v1S = root.querySelector("#v1Slider");
+    const v2S = root.querySelector("#v2Slider");
+    const v1Val = root.querySelector("#v1Val");
+    const v2Val = root.querySelector("#v2Val");
+    const relInfo = root.querySelector("#relInfo");
+
+    function updateRelInfo() {
+      v1Val.textContent = (v0 >= 0 ? "+" : "") + v0 + " m/s";
+      v2Val.textContent = (vp >= 0 ? "+" : "") + vp + " m/s";
+      const vK = v0 + vp;
+      if (obs === "earth") {
+        relInfo.innerHTML = `Sanoq sistemasi <b>K (Yer)</b>: v<sub>K</sub> = 0, &nbsp; v<sub>K'</sub> = ${v0} m/s, &nbsp; v = v' + v<sub>0</sub> = <b>${vK} m/s</b>`;
+      } else if (obs === "train") {
+        relInfo.innerHTML = `Sanoq sistemasi <b>K' (Vagon)</b>: v<sub>K</sub> = ${-v0} m/s, &nbsp; v<sub>K'</sub> = 0, &nbsp; v' = <b>${vp} m/s</b>`;
+      } else {
+        relInfo.innerHTML = `Sanoq sistemasi <b>Moddiy nuqta</b>: v<sub>K</sub> = ${-vK} m/s, &nbsp; v<sub>K'</sub> = ${-vp} m/s, &nbsp; v<sub>nuqta</sub> = <b>0 m/s</b>`;
+      }
+    }
+
+    root.querySelectorAll("#relObsBtns .ac-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        root.querySelectorAll("#relObsBtns .ac-btn").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        obs = b.getAttribute("data-obs");
+        updateRelInfo();
+      });
+    });
+
+    v1S.addEventListener("input", () => { v0 = Number(v1S.value); updateRelInfo(); });
+    v2S.addEventListener("input", () => { vp = Number(v2S.value); updateRelInfo(); });
+    updateRelInfo();
+
+    function drawVec(ctx, x, y, dx, color, label) {
+      if (Math.abs(dx) < 3) return;
+      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dx, y); ctx.stroke();
+      const s = dx > 0 ? 1 : -1;
+      ctx.beginPath(); ctx.moveTo(x + dx, y);
+      ctx.lineTo(x + dx - 8 * s, y - 4); ctx.lineTo(x + dx - 8 * s, y + 4); ctx.fill();
+      if (label) {
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText(label, x + dx / 2 - 10, y - 6);
+      }
+    }
+
+    function loopRel() {
+      if (!document.body.contains(relCnv)) return;
+      const w = relCnv.width, h = relCnv.height;
+      rCtx.clearRect(0, 0, w, h);
+
+      const vK = v0 + vp;
+      const dt = 0.03;
+      if (obs === "earth") {
+        xTrain = (xTrain + v0 * dt * 14 + w) % w;
+        xPass = (xPass + vp * dt * 14 + 190) % 190;
+      } else if (obs === "train") {
+        xGround = (xGround - v0 * dt * 14 + w) % w;
+        xPass = (xPass + vp * dt * 14 + 190) % 190;
+      } else {
+        xGround = (xGround - vK * dt * 14 + w) % w;
+        xTrain = (xTrain - vp * dt * 14 + w) % w;
+      }
+
+      // Rels va shpallar (K sistema)
+      rCtx.strokeStyle = "#64748b"; rCtx.lineWidth = 2.5;
+      rCtx.beginPath(); rCtx.moveTo(0, 142); rCtx.lineTo(w, 142); rCtx.stroke();
+      for (let i = -1; i < 16; i++) {
+        const sx = ((xGround + i * 42) % w + w) % w;
+        rCtx.fillStyle = "#475569";
+        rCtx.fillRect(sx, 142, 18, 5);
+      }
+
+      // K sistema koordinata burchagi
+      const kx = ((xGround + 40) % w + w) % w;
+      rCtx.strokeStyle = "#10b981"; rCtx.lineWidth = 1.5;
+      rCtx.beginPath(); rCtx.moveTo(kx, 142); rCtx.lineTo(kx, 105); rCtx.moveTo(kx, 142); rCtx.lineTo(kx + 45, 142); rCtx.stroke();
+      rCtx.fillStyle = "#10b981"; rCtx.font = "bold 11px sans-serif";
+      rCtx.fillText("O (K)", kx - 12, 162);
+
+      // K' vagon
+      const tx = obs === "train" ? 190 : xTrain;
+      rCtx.fillStyle = "rgba(56,189,248,0.14)";
+      rCtx.strokeStyle = "#38bdf8"; rCtx.lineWidth = 2.2;
+      rCtx.beginPath(); rCtx.roundRect(tx, 58, 220, 72, 8); rCtx.fill(); rCtx.stroke();
+
+      // Vagon oynalari va g'ildiraklari
+      rCtx.fillStyle = "rgba(56,189,248,0.22)";
+      for (let j = 0; j < 3; j++) rCtx.fillRect(tx + 22 + j * 64, 70, 46, 26);
+      rCtx.fillStyle = "#94a3b8";
+      rCtx.beginPath(); rCtx.arc(tx + 40, 135, 7, 0, Math.PI * 2); rCtx.arc(tx + 180, 135, 7, 0, Math.PI * 2); rCtx.fill();
+      rCtx.fillStyle = "#38bdf8"; rCtx.fillText("O' (K')", tx + 6, 52);
+
+      const relTrainV = obs === "earth" ? v0 : (obs === "train" ? 0 : -vp);
+      drawVec(rCtx, tx + 110, 38, relTrainV * 3.2, "#38bdf8", "v₀");
+
+      // Moddiy nuqta (yo'lovchi)
+      const px = tx + 15 + xPass;
+      rCtx.fillStyle = "#f59e0b";
+      rCtx.beginPath(); rCtx.arc(px, 112, 7, 0, Math.PI * 2); rCtx.fill();
+      const relPassV = obs === "earth" ? vK : (obs === "train" ? vp : 0);
+      drawVec(rCtx, px, 95, relPassV * 3.2, "#f59e0b", "v");
+
+      requestAnimationFrame(loopRel);
+    }
+    loopRel();
+    // MODEL 3: 2D Tekislikda tezlik vektorlarini burchak ostida qo'shish
+    const rivCnv = root.querySelector("#riverCanvas");
+    const rivCtx = rivCnv.getContext("2d");
+    const rv1S = root.querySelector("#rv1Slider");
+    const rv2S = root.querySelector("#rv2Slider");
+    const rAngS = root.querySelector("#rAngSlider");
+    const rv1Val = root.querySelector("#rv1Val");
+    const rv2Val = root.querySelector("#rv2Val");
+    const rAngVal = root.querySelector("#rAngVal");
+    const riverInfo = root.querySelector("#riverInfo");
+    let waveOff = 0;
+
+    function drawArrow2D(ctx, x1, y1, x2, y2, color, label) {
+      if (Math.hypot(x2 - x1, y2 - y1) < 3) return;
+      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      const a = Math.atan2(y2 - y1, x2 - x1);
+      ctx.beginPath(); ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - 9 * Math.cos(a - 0.35), y2 - 9 * Math.sin(a - 0.35));
+      ctx.lineTo(x2 - 9 * Math.cos(a + 0.35), y2 - 9 * Math.sin(a + 0.35));
+      ctx.fill();
+      if (label) {
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText(label, (x1 + x2) / 2 + 6, (y1 + y2) / 2 - 6);
+      }
+    }
+
+    function updateRiver() {
+      const v1 = Number(rv1S.value);
+      const v2 = Number(rv2S.value);
+      const phiDeg = Number(rAngS.value);
+      const phi = phiDeg * Math.PI / 180;
+
+      rv1Val.textContent = v1.toFixed(1) + " m/s";
+      rv2Val.textContent = v2.toFixed(1) + " m/s";
+      rAngVal.textContent = phiDeg + "°";
+
+      const vx = v1 + v2 * Math.cos(phi);
+      const vy = v2 * Math.sin(phi);
+      const vRes = Math.hypot(vx, vy);
+      const theta = Math.atan2(vy, vx) * 180 / Math.PI;
+
+      riverInfo.innerHTML = `Proyeksiyalar: <b>v<sub>x</sub> = ${vx.toFixed(2)} m/s</b>, <b>v<sub>y</sub> = ${vy.toFixed(2)} m/s</b> &nbsp;|&nbsp; Natijaviy tezlik: <b>v = ${vRes.toFixed(2)} m/s</b> (OX dan <b>θ = ${theta.toFixed(1)}°</b>)`;
+      return { v1, v2, phi, vx, vy };
+    }
+
+    rv1S.addEventListener("input", updateRiver);
+    rv2S.addEventListener("input", updateRiver);
+    rAngS.addEventListener("input", updateRiver);
+
+    function loopRiver() {
+      if (!document.body.contains(rivCnv)) return;
+      const { v1, v2, phi, vx, vy } = updateRiver();
+      const w = rivCnv.width, h = rivCnv.height;
+      rivCtx.clearRect(0, 0, w, h);
+
+      // Qirg'oqlar va suv
+      rivCtx.fillStyle = "rgba(16,185,129,0.18)";
+      rivCtx.fillRect(0, 0, w, 26);
+      rivCtx.fillRect(0, h - 26, w, 26);
+      rivCtx.fillStyle = "rgba(56,189,248,0.08)";
+      rivCtx.fillRect(0, 26, w, h - 52);
+
+      // Oqim chiziqlari
+      waveOff = (waveOff + v1 * 0.45) % 60;
+      rivCtx.strokeStyle = "rgba(56,189,248,0.22)";
+      rivCtx.lineWidth = 1.4;
+      for (let y = 52; y < h - 35; y += 34) {
+        for (let x = -60 + waveOff; x < w; x += 60) {
+          rivCtx.beginPath(); rivCtx.moveTo(x, y); rivCtx.lineTo(x + 28, y); rivCtx.stroke();
+        }
+      }
+
+      // Koordinata boshi (Qayiq)
+      const ox = 240, oy = h - 42;
+      const scale = 14;
+      const v1x = ox + v1 * scale, v1y = oy;
+      const v2x = ox + v2 * Math.cos(phi) * scale, v2y = oy - v2 * Math.sin(phi) * scale;
+      const vrx = ox + vx * scale, vry = oy - vy * scale;
+
+      // Parallelogramm punktir chiziqlari
+      rivCtx.setLineDash([4, 4]);
+      rivCtx.strokeStyle = "rgba(148,163,184,0.45)";
+      rivCtx.lineWidth = 1.3;
+      rivCtx.beginPath();
+      rivCtx.moveTo(v1x, v1y); rivCtx.lineTo(vrx, vry);
+      rivCtx.moveTo(v2x, v2y); rivCtx.lineTo(vrx, vry);
+      rivCtx.stroke();
+      rivCtx.setLineDash([]);
+
+      // Vektorlar: v1 (oqim), v2 (qayiq), v (natijaviy)
+      drawArrow2D(rivCtx, ox, oy, v1x, v1y, "#38bdf8", "v₁");
+      drawArrow2D(rivCtx, ox, oy, v2x, v2y, "#10b981", "v₂");
+      drawArrow2D(rivCtx, ox, oy, vrx, vry, "#f59e0b", "v");
+
+      rivCtx.fillStyle = "#ffffff";
+      rivCtx.beginPath(); rivCtx.arc(ox, oy, 5.5, 0, Math.PI * 2); rivCtx.fill();
+
+      requestAnimationFrame(loopRiver);
+    }
+    loopRiver();
+
+    // § 5. Izohli nazorat savollari
     const questions = [
       {
-        q: "1. Quyidagi munosabatlardan qaysi biri mexanik harakatning istalgan turi uchun doimo o'rinli?",
-        opts: ["l = s", "l ≥ s", "l < s", "s = 0"],
-        ans: 1
+        q: "1. Moddiy nuqtaning harakat tenglamalari x(t) = 2t va y(t) = 4t² ko'rinishida berilgan (SI birliklarida). Nuqtaning trayektoriya tenglamasi qanday?",
+        opts: ["y = 2x²", "y = x²", "y = 4x²", "y = 0.5x²"],
+        ans: 1,
+        exp: "Birinchi tenglamadan t = x / 2 ni topib, ikkinchi tenglamaga qo'yamiz: y = 4 · (x / 2)² = 4 · (x² / 4) = x²."
       },
       {
-        q: "2. Moddiy nuqta tekislikda A(1; 2) m nuqtadan B(4; 6) m nuqtaga ko'chdi. Ko'chish moduli nechaga teng?",
-        opts: ["7 m", "5 m", "10 m", "3 m"],
-        ans: 1
+        q: "2. Moddiy nuqta radiusi R bo'lgan aylana bo'ylab to'liq aylananing uchdan bir qismini (φ = 120°) bosib o'tdi. Bosib o'tilgan yo'lning ko'chish moduliga nisbati (l / s) nimaga teng?",
+        opts: ["2π / (3√3)", "π / 3", "2π / 3", "√3 / π"],
+        ans: 0,
+        exp: "Yo'l l = R · (2π/3) = 2πR/3. Ko'chish s = 2R·sin(60°) = R√3. Nisbat: l / s = (2πR/3) / (R√3) = 2π / (3√3)."
       },
       {
-        q: "3. K' sanoq sistemasi K sistemaga nisbatan v₁ tezlik bilan harakatlanmoqda. K' sistemaga nisbatan v' tezlik bilan harakatlanayotgan jismning K ga nisbatan tezligi qanday aniqlanadi?",
-        opts: ["v⃗ = v⃗' - v⃗₁", "v⃗ = v⃗₁ - v⃗'", "v⃗ = v⃗' + v⃗₁", "v⃗ = 0"],
-        ans: 2
+        q: "3. K sanoq sistemasiga nisbatan v₀ = const o'zgarmas tezlik bilan ilgarilanma harakatlanayotgan K' inersial sanoq sistemasida moddiy nuqtaning tezlanishi a' ga teng. K sistemada uning tezlanishi nimaga teng?",
+        opts: ["a = a' + v₀", "a = a' - v₀", "a = a'", "a = 0"],
+        ans: 2,
+        exp: "Galiley almashtirishlariga ko'ra v⃗ = v⃗' + v⃗₀. Vaqt bo'yicha hosila olganda v⃗₀ = const bo'lgani uchun dv⃗₀/dt = 0 va a⃗ = a⃗' (tezlanish invariantdir)."
+      },
+      {
+        q: "4. Oqim tezligi v₁ = 6 m/s bo'lgan daryoda qayiq suvga nisbatan v₂ = 10 m/s tezlik bilan eng qisqa yo'l bo'ylab (qirg'oqqa tik) suzib o'tmoqda. Qayiqning qirg'oqqa nisbatan tezligi nechaga teng?",
+        opts: ["16 m/s", "8 m/s", "4 m/s", "√136 m/s"],
+        ans: 1,
+        exp: "Eng qisqa yo'l uchun natijaviy tezlik v⃗ oqimga perpendikulyar bo'lishi kerak: v = √(v₂² - v₁²) = √(10² - 6²) = √64 = 8 m/s."
       }
     ];
 
     const qBox = root.querySelector("#quizBox");
     qBox.innerHTML = questions.map((item, qi) => `
-      <div style="margin-bottom:12px;">
-        <p style="font-weight:600; margin-bottom:5px;">${item.q}</p>
-        ${item.opts.map((o, oi) => `<button class="m-opt" data-q="${qi}" data-o="${oi}">${o}</button>`).join("")}
+      <div class="ac-qcard" data-qcard="${qi}">
+        <p style="font-weight:600; margin-bottom:6px;">${item.q}</p>
+        ${item.opts.map((o, oi) => `<button class="ac-opt" data-q="${qi}" data-o="${oi}">${o}</button>`).join("")}
+        <div class="ac-qexp" id="qexp_${qi}"></div>
       </div>
     `).join("");
 
-    qBox.querySelectorAll(".m-opt").forEach(btn => {
+    qBox.querySelectorAll(".ac-opt").forEach(btn => {
       btn.addEventListener("click", () => {
         const qi = Number(btn.getAttribute("data-q"));
         const oi = Number(btn.getAttribute("data-o"));
-        const siblings = qBox.querySelectorAll(`.m-opt[data-q="${qi}"]`);
+        const siblings = qBox.querySelectorAll(`.ac-opt[data-q="${qi}"]`);
+        const expBox = root.querySelector(`#qexp_${qi}`);
         siblings.forEach(s => s.classList.remove("ok", "no"));
+
         if (oi === questions[qi].ans) {
           btn.classList.add("ok");
+          expBox.style.background = "rgba(16,185,129,0.14)";
+          expBox.style.borderLeft = "3px solid #10b981";
+          expBox.innerHTML = `<b>✓ To'g'ri!</b> ${questions[qi].exp}`;
         } else {
           btn.classList.add("no");
           siblings[questions[qi].ans].classList.add("ok");
+          expBox.style.background = "rgba(239,68,68,0.14)";
+          expBox.style.borderLeft = "3px solid #ef4444";
+          expBox.innerHTML = `<b>✕ Noto'g'ri!</b> ${questions[qi].exp}`;
         }
+        expBox.classList.add("show");
       });
     });
   }
