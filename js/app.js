@@ -92,39 +92,98 @@ document.addEventListener("DOMContentLoaded", () => {
       renderNode(navStack[navStack.length - 1]);
     }
   }
-
   function renderMath(el) {
     const symbols = {
-      "\\alpha": "α", "\\beta": "β", "\\gamma": "γ", "\\Delta": "Δ",
-      "\\varepsilon": "ε", "\\lambda": "λ", "\\mu": "μ", "\\nu": "ν",
-      "\\rho": "ρ", "\\sigma": "σ", "\\varphi": "φ", "\\omega": "ω",
-      "\\Omega": "Ω", "\\cdot": "·", "\\times": "×", "\\circ": "°",
-      "\\approx": "≈", "\\pm": "±", "\\le": "≤", "\\ge": "≥", "\\neq": "≠",
-      "\\pi": "π", "\\Rightarrow": "⇒", "\\rightarrow": "→", "\\cos": "cos", "\\sin": "sin"
+      "\\alpha": "α", "\\beta": "β", "\\gamma": "γ", "\\delta": "δ", "\\Delta": "Δ",
+      "\\varepsilon": "ε", "\\epsilon": "ε", "\\theta": "θ", "\\lambda": "λ",
+      "\\mu": "μ", "\\nu": "ν", "\\pi": "π", "\\rho": "ρ", "\\sigma": "σ",
+      "\\tau": "τ", "\\varphi": "φ", "\\phi": "φ", "\\omega": "ω", "\\Omega": "Ω",
+      "\\cdot": "·", "\\times": "×", "\\div": "÷", "\\circ": "°", "\\infty": "∞",
+      "\\approx": "≈", "\\equiv": "≡", "\\pm": "±", "\\mp": "∓",
+      "\\le": "≤", "\\ge": "≥", "\\neq": "≠", "\\in": "∈",
+      "\\Rightarrow": "⇒", "\\Leftrightarrow": "⇔", "\\rightarrow": "→", "\\to": "→",
+      "\\sum": "∑", "\\int": "∫", "\\partial": "∂", "\\nabla": "∇",
+      "\\sin": "sin", "\\cos": "cos", "\\tan": "tg", "\\cot": "ctg",
+      "\\arcsin": "arcsin", "\\arccos": "arccos", "\\arctan": "arctg",
+      "\\ln": "ln", "\\lg": "lg", "\\lim": "lim", "\\quad": "&nbsp;&nbsp;", "\\qquad": "&nbsp;&nbsp;&nbsp;&nbsp;"
     };
 
+    function readGroup(str, idx) {
+      while (idx < str.length && str[idx] === " ") idx++;
+      if (idx >= str.length) return ["", idx];
+      if (str[idx] === "{") {
+        let depth = 1, i = idx + 1;
+        while (i < str.length && depth > 0) {
+          if (str[i] === "{") depth++;
+          else if (str[i] === "}") depth--;
+          i++;
+        }
+        return [str.slice(idx + 1, i - 1), i];
+      }
+      if (str[idx] === "\\") {
+        const m = str.slice(idx).match(/^\\[a-zA-Z]+/);
+        if (m) return [m[0], idx + m[0].length];
+      }
+      return [str[idx], idx + 1];
+    }
+
+    function parseTex(tex) {
+      let out = "", i = 0;
+      while (i < tex.length) {
+        if (tex.startsWith("\\frac", i)) {
+          const [num, i1] = readGroup(tex, i + 5);
+          const [den, i2] = readGroup(tex, i1);
+          out += `<span style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;font-size:0.9em;line-height:1.15;"><span style="border-bottom:1px solid currentColor;padding:0 4px;">${parseTex(num)}</span><span style="padding:0 4px;">${parseTex(den)}</span></span>`;
+          i = i2;
+        } else if (tex.startsWith("\\sqrt", i)) {
+          const [body, i1] = readGroup(tex, i + 5);
+          out += `<span style="display:inline-flex;align-items:center;vertical-align:baseline;"><span style="font-size:1.15em;margin-right:1px;">√</span><span style="border-top:1px solid currentColor;padding:1px 3px 0 2px;">${parseTex(body)}</span></span>`;
+          i = i1;
+        } else if (tex.startsWith("\\vec", i)) {
+          const [body, i1] = readGroup(tex, i + 4);
+          out += `<span style="display:inline-block;position:relative;padding-top:0.2em;"><span style="position:absolute;top:-0.45em;left:0;right:0;text-align:center;font-size:0.75em;line-height:1;">→</span>${parseTex(body)}</span>`;
+          i = i1;
+        } else if (tex.startsWith("\\text", i)) {
+          const [body, i1] = readGroup(tex, i + 5);
+          out += `<span style="font-family:inherit;font-style:normal;font-size:0.95em;">${body}</span>`;
+          i = i1;
+        } else if (tex[i] === "^") {
+          const [sup, i1] = readGroup(tex, i + 1);
+          out += `<sup>${parseTex(sup)}</sup>`;
+          i = i1;
+        } else if (tex[i] === "_") {
+          const [sub, i1] = readGroup(tex, i + 1);
+          out += `<sub>${parseTex(sub)}</sub>`;
+          i = i1;
+        } else if (tex[i] === "{") {
+          const [grp, i1] = readGroup(tex, i);
+          out += parseTex(grp);
+          i = i1;
+        } else if (tex[i] === "\\") {
+          if (tex[i + 1] === "," || tex[i + 1] === " ") { out += " "; i += 2; continue; }
+          if (tex[i + 1] === "{" || tex[i + 1] === "}") { out += tex[i + 1]; i += 2; continue; }
+          const m = tex.slice(i).match(/^\\[a-zA-Z]+/);
+          if (m && symbols[m[0]] !== undefined) {
+            out += symbols[m[0]];
+            i += m[0].length;
+          } else {
+            out += tex[i];
+            i++;
+          }
+        } else {
+          out += tex[i];
+          i++;
+        }
+      }
+      return out;
+    }
+
     function formatTex(tex) {
-      let s = tex
-        .replace(/\\vec\{([^}]*)\}/g, '<span style="display:inline-block; position:relative;"><span style="position:absolute; top:-0.55em; left:0; right:0; text-align:center; font-size:0.75em;">→</span>$1</span>')
-        .replace(/\\sqrt\{([^}]*)\}/g, '√(<span style="border-top:1px solid currentColor; padding:0 2px;">$1</span>)')
-        .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '<span style="display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 3px; font-size:0.9em;"><span style="border-bottom:1px solid currentColor; padding:0 4px;">$1</span><span style="padding:0 4px;">$2</span></span>')
-        .replace(/\\text\{([^}]*)\}/g, "$1")
-        .replace(/\{,\}/g, ",")
-        .replace(/\\,/g, " ")
-        .replace(/\^\{([^}]*)\}/g, "<sup>$1</sup>")
-        .replace(/\^(\\?[0-9a-zA-Z+-]+)/g, "<sup>$1</sup>")
-        .replace(/_\{([^}]*)\}/g, "<sub>$1</sub>")
-        .replace(/_([0-9a-zA-Z]+)/g, "<sub>$1</sub>");
-
-      Object.keys(symbols).forEach(k => {
-        s = s.split(k).join(symbols[k]);
-      });
-
-      return `<span style="font-family: 'Cambria Math', 'Times New Roman', serif; font-size: 1.08em;">${s}</span>`;
+      return `<span style="font-family:'Cambria Math','Times New Roman',serif;font-size:1.08em;">${parseTex(tex)}</span>`;
     }
 
     el.innerHTML = el.innerHTML
-      .replace(/\$\$([^$]+?)\$\$/g, (_, tex) => `<div style="text-align:center; margin:8px 0;">${formatTex(tex)}</div>`)
+      .replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => `<div style="text-align:center;margin:10px 0;overflow-x:auto;">${formatTex(tex)}</div>`)
       .replace(/\$([^$\n]+?)\$/g, (_, tex) => formatTex(tex));
   }
   function loadTopicScript(filePath) {
