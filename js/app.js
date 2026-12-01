@@ -164,6 +164,9 @@ document.addEventListener("DOMContentLoaded", () => {
         } else if (tex[i] === "\\") {
           if (tex[i + 1] === "," || tex[i + 1] === " ") { out += " "; i += 2; continue; }
           if (tex[i + 1] === "{" || tex[i + 1] === "}") { out += tex[i + 1]; i += 2; continue; }
+                  if (tex.startsWith("\\left", i)) { out += tex[i + 5] || ""; i += 6; continue; }
+          if (tex.startsWith("\\right", i)) { out += tex[i + 6] || ""; i += 7; continue; }
+
           const m = tex.slice(i).match(/^\\[a-zA-Z]+/);
           if (m && symbols[m[0]] !== undefined) {
             out += symbols[m[0]];
