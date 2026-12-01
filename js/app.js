@@ -76,13 +76,15 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  function showHome() {
+   function showHome() {
     navStack = [];
+    history.replaceState(null, "", location.pathname);
     subView.classList.add("hidden");
     searchView.classList.add("hidden");
     homeView.classList.remove("hidden");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
+
 
   function goBack() {
     navStack.pop();
