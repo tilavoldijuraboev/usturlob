@@ -2,15 +2,21 @@ window.CURRENT_TOPIC = {
   headerTitle: "🛸 Orbital Slingshot — Gravitatsion Manyovr",
   content: String.raw`
 <style>
-  .orb-wrap { max-width: 1020px; margin: 0 auto; user-select: none; }
-  .orb-stage { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid rgba(56,189,248,0.35); background: #030712; box-shadow: 0 12px 35px rgba(0,0,0,0.45); }
-  .orb-canvas { display: block; width: 100%; height: auto; cursor: crosshair; }
-  .orb-hud { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; background: rgba(15,23,42,0.92); color: #e2e8f0; font-size: 0.88em; border-bottom: 1px solid rgba(56,189,248,0.2); }
-  .orb-pill { padding: 4px 10px; border-radius: 8px; background: rgba(30,41,59,0.9); border: 1px solid rgba(148,163,184,0.25); font-family: monospace; }
-  .orb-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; background: rgba(15,23,42,0.95); color: #cbd5e1; font-size: 0.85em; border-top: 1px solid rgba(56,189,248,0.2); }
-  .orb-btn { padding: 6px 12px; border-radius: 7px; border: 1px solid #0284c7; background: rgba(2,132,199,0.18); color: #38bdf8; cursor: pointer; font-weight: 600; transition: 0.15s; }
+  .orb-wrap { max-width: 1120px; margin: 0 auto; user-select: none; }
+  .orb-grid { display: grid; grid-template-columns: 2.3fr 1fr; gap: 14px; align-items: stretch; }
+  .orb-stage { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid rgba(56,189,248,0.35); background: #030712; box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
+  .orb-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+  .orb-side { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; padding: 14px; border-radius: 14px; background: #0f172a; border: 1px solid rgba(56,189,248,0.28); color: #e2e8f0; font-size: 0.88em; }
+  .orb-box { padding: 10px; border-radius: 10px; background: rgba(30,41,59,0.75); border: 1px solid rgba(148,163,184,0.2); }
+  .orb-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .orb-btn { flex: 1; padding: 7px 9px; border-radius: 8px; border: 1px solid rgba(56,189,248,0.45); background: rgba(2,132,199,0.14); color: #bae6fd; cursor: pointer; font-weight: 600; font-size: 0.88em; transition: 0.15s; text-align: center; }
   .orb-btn:hover { background: #0284c7; color: #fff; }
-  .orb-btn.active { background: #0284c7; color: #fff; }
+  .orb-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+  .orb-boost { width: 100%; padding: 11px; border-radius: 10px; border: none; background: linear-gradient(135deg, #f97316, #dc2626); color: #fff; font-weight: 800; font-size: 1em; cursor: pointer; box-shadow: 0 4px 15px rgba(249,115,22,0.4); transition: 0.15s; }
+  .orb-boost:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+  .orb-modal { position: absolute; inset: 0; background: rgba(3,7,18,0.88); backdrop-filter: blur(4px); display: none; flex-direction: column; justify-content: center; align-items: center; padding: 24px; color: #f1f5f9; text-align: left; z-index: 10; }
+  .orb-modal-card { max-width: 480px; background: #0f172a; border: 1px solid #38bdf8; border-radius: 14px; padding: 20px; line-height: 1.6; }
+  @media (max-width: 860px) { .orb-grid { grid-template-columns: 1fr; } }
 </style>
 <div id="orb-game-root" class="orb-wrap"></div>
 `,
@@ -30,15 +36,13 @@ window.CURRENT_TOPIC = {
       return n;
     }
 
-    // Protsedural Web Audio API ovoz dvigateli
-    let soundOn = true;
-    let audioCtx = null;
-    function playTone(freq, type, dur, vol = 0.08, slideTo = null) {
+    let soundOn = true, audioCtx = null;
+    function playTone(freq, type, dur, vol = 0.09, slideTo = null) {
       if (!soundOn) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
         osc.type = type;
         osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
         if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + dur);
@@ -48,109 +52,150 @@ window.CURRENT_TOPIC = {
         osc.start(); osc.stop(audioCtx.currentTime + dur);
       } catch (e) {}
     }
-    // 8 ta bosqich (har biri o'ziga xos osmon mexanikasi muammosi bilan)
+    // Osmon jismlari turlari (o'yinchi tanlay oladi)
+    const BODY_TYPES = {
+      earth: { label: '🌍 Yer', r: 40, mass: 7800, color: '#2563eb', glow: '#38bdf8' },
+      jupiter: { label: '🪐 Yupiter', r: 50, mass: 11200, color: '#d97706', glow: '#fbbf24', ring: true },
+      sun: { label: '☀️ Quyosh', r: 54, mass: 14500, color: '#f59e0b', glow: '#fef08a', isSun: true },
+      blackhole: { label: '⚫ Qora tuynuk', r: 30, mass: 17500, color: '#000000', glow: '#f97316', blackHole: true }
+    };
+
     const LEVELS = [
       {
         name: "1-bosqich: Birinchi Gravitatsion Egilish",
-        ship: { x: 110, y: 260 }, goal: { x: 840, y: 260, r: 28 }, boostMax: 1,
-        bodies: [{ x: 475, y: 260, r: 46, mass: 9500, color: '#38bdf8', ring: false }],
-        stars: [{ x: 475, y: 155 }, { x: 475, y: 365 }, { x: 670, y: 260 }]
+        ship: { x: 100, y: 270 }, goal: { x: 760, y: 270, r: 28 }, boostMax: 1,
+        bodies: [{ x: 430, y: 270, type: 'earth' }],
+        stars: [{ x: 430, y: 165 }, { x: 430, y: 375 }, { x: 610, y: 270 }]
       },
       {
         name: "2-bosqich: Sakkizsimon (∞) Trayektoriya",
-        ship: { x: 95, y: 130 }, goal: { x: 860, y: 390, r: 26 }, boostMax: 1,
+        ship: { x: 90, y: 130 }, goal: { x: 770, y: 410, r: 26 }, boostMax: 1,
         bodies: [
-          { x: 350, y: 210, r: 38, mass: 7800, color: '#f59e0b', ring: false },
-          { x: 620, y: 310, r: 42, mass: 8600, color: '#a855f7', ring: true }
+          { x: 310, y: 215, type: 'earth' },
+          { x: 560, y: 325, type: 'jupiter' }
         ],
-        stars: [{ x: 350, y: 310 }, { x: 485, y: 260 }, { x: 620, y: 205 }]
+        stars: [{ x: 310, y: 315 }, { x: 435, y: 270 }, { x: 560, y: 210 }]
       },
       {
         name: "3-bosqich: Harakatlanuvchi Sayyora Katapultasi",
-        ship: { x: 100, y: 410 }, goal: { x: 850, y: 110, r: 26 }, boostMax: 2,
+        ship: { x: 95, y: 420 }, goal: { x: 765, y: 115, r: 26 }, boostMax: 2,
         bodies: [
-          { x: 480, y: 260, r: 44, mass: 9200, color: '#10b981', orbit: { cx: 480, cy: 260, rx: 0, ry: 110, speed: 1.4, phase: 0 } }
+          { x: 435, y: 270, type: 'jupiter', orbit: { cx: 435, cy: 270, rx: 0, ry: 115, speed: 1.35, phase: 0 } }
         ],
-        stars: [{ x: 320, y: 260 }, { x: 480, y: 120 }, { x: 680, y: 170 }]
+        stars: [{ x: 285, y: 270 }, { x: 435, y: 120 }, { x: 615, y: 175 }]
       },
       {
         name: "4-bosqich: Qo'shaloq Yulduz Tizimi",
-        ship: { x: 90, y: 260 }, goal: { x: 870, y: 260, r: 25 }, boostMax: 2,
+        ship: { x: 85, y: 270 }, goal: { x: 780, y: 270, r: 25 }, boostMax: 2,
         bodies: [
-          { x: 480, y: 260, r: 32, mass: 6800, color: '#fbbf24', orbit: { cx: 480, cy: 260, rx: 115, ry: 115, speed: 1.2, phase: 0 } },
-          { x: 480, y: 260, r: 32, mass: 6800, color: '#f43f5e', orbit: { cx: 480, cy: 260, rx: 115, ry: 115, speed: 1.2, phase: Math.PI } }
+          { x: 435, y: 270, type: 'sun', orbit: { cx: 435, cy: 270, rx: 115, ry: 115, speed: 1.15, phase: 0 } },
+          { x: 435, y: 270, type: 'earth', orbit: { cx: 435, cy: 270, rx: 115, ry: 115, speed: 1.15, phase: Math.PI } }
         ],
-        stars: [{ x: 270, y: 260 }, { x: 480, y: 260 }, { x: 700, y: 260 }]
+        stars: [{ x: 245, y: 270 }, { x: 435, y: 270 }, { x: 635, y: 270 }]
       },
       {
         name: "5-bosqich: Qora Tuynuk Hodisalar Gorizonti",
-        ship: { x: 100, y: 110 }, goal: { x: 860, y: 410, r: 25 }, boostMax: 2,
-        bodies: [
-          { x: 480, y: 260, r: 30, mass: 16500, color: '#000000', blackHole: true }
-        ],
-        stars: [{ x: 360, y: 160 }, { x: 600, y: 360 }, { x: 480, y: 395 }]
+        ship: { x: 95, y: 115 }, goal: { x: 770, y: 420, r: 25 }, boostMax: 2,
+        bodies: [{ x: 435, y: 270, type: 'blackhole' }],
+        stars: [{ x: 325, y: 165 }, { x: 545, y: 375 }, { x: 435, y: 405 }]
       },
       {
         name: "6-bosqich: Uch Jismli Gravitatsion Labirint",
-        ship: { x: 90, y: 420 }, goal: { x: 870, y: 100, r: 24 }, boostMax: 2,
+        ship: { x: 85, y: 430 }, goal: { x: 780, y: 105, r: 24 }, boostMax: 2,
         bodies: [
-          { x: 310, y: 320, r: 34, mass: 7200, color: '#38bdf8' },
-          { x: 510, y: 190, r: 36, mass: 7800, color: '#ec4899', ring: true },
-          { x: 680, y: 340, r: 32, mass: 6900, color: '#f59e0b' }
+          { x: 280, y: 330, type: 'earth' },
+          { x: 460, y: 195, type: 'jupiter' },
+          { x: 620, y: 350, type: 'sun' }
         ],
-        stars: [{ x: 310, y: 210 }, { x: 510, y: 310 }, { x: 680, y: 225 }]
+        stars: [{ x: 280, y: 220 }, { x: 460, y: 315 }, { x: 620, y: 230 }]
       }
     ];
 
-    // HUD va Canvas elementlarini yaratish
-    const hudLevel = el('div', { class: 'orb-pill', text: LEVELS[0].name });
-    const hudVel = el('div', { class: 'orb-pill', text: 'v: 0.0 km/s' });
-    const hudEnergy = el('div', { class: 'orb-pill', text: 'E: 0.0 | Boost: 1' });
-    const hudStars = el('div', { class: 'orb-pill', text: '★ 0/3' });
-
-    const canvas = el('canvas', { class: 'orb-canvas', width: '960', height: '520' });
+    // Chap ustun: Kosmos ekrani va Qoidalar oynasi
+    const canvas = el('canvas', { class: 'orb-canvas', width: '860', height: '540' });
     const ctx = canvas.getContext('2d');
 
-    const btnReset = el('button', { type: 'button', class: 'orb-btn', text: '↺ Qayta (R)' });
-    const btnVectors = el('button', { type: 'button', class: 'orb-btn active', text: 'Vektorlar (Fg)' });
-    const btnSlow = el('button', { type: 'button', class: 'orb-btn', text: 'Slow-Mo (Shift)' });
-    const btnSound = el('button', { type: 'button', class: 'orb-btn active', text: '🔊 Ovoz' });
-    const levelSel = el('select', { class: 'orb-btn', style: 'background:#0f172a;' });
-    LEVELS.forEach((lv, i) => levelSel.appendChild(el('option', { value: String(i), text: lv.name })));
-
-    const stage = el('div', { class: 'orb-stage' }, [
-      el('div', { class: 'orb-hud' }, [hudLevel, hudVel, hudEnergy, hudStars]),
-      canvas,
-      el('div', { class: 'orb-bar' }, [
-        el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;' }, [levelSel, btnReset, btnVectors, btnSlow, btnSound]),
-        el('div', { text: 'Boshqaruv: Kemadan tortib uchiring | [Space] Reaktiv Boost | [Shift] Vaqtni sekinlashtirish' })
+    const btnCloseHelp = el('button', { type: 'button', class: 'orb-btn active', style: 'margin-top:14px;width:100%;', text: 'Tushunarli, o‘yinni boshlash' });
+    const modalHelp = el('div', { class: 'orb-modal' }, [
+      el('div', { class: 'orb-modal-card' }, [
+        el('h3', { style: 'margin:0 0 10px;color:#38bdf8;', text: '🛸 Orbital Slingshot — O‘yin qoidalari' }),
+        el('p', { style: 'margin:6px 0;', text: '1. Maqsad: Kosmik kemani sayyoralarga urmasdan yashil PORTAL ichiga kiriting.' }),
+        el('p', { style: 'margin:6px 0;', text: '2. Uchirish: Kema ustidan bosib orqaga torting (kamon kabi) va qo‘yib yuboring. Yashil trayektoriya to‘g‘ri yo‘lni, qizil esa to‘qnashuvni bildiradi.' }),
+        el('p', { style: 'margin:6px 0;', text: '3. Gravitatsion manyovr: Sayyora yaqinidan o‘tganda tortishish kuchi kemani buradi va tezlashtiradi.' }),
+        el('p', { style: 'margin:6px 0;', text: '4. 🔥 BOOST: Parvoz vaqtida o‘ng paneldagi katta tugmani (yoki Space) bosib qo‘shimcha reaktiv impuls bering.' }),
+        btnCloseHelp
       ])
     ]);
-    host.appendChild(stage);
-    // Orqa fon yulduzlari (Parallax)
-    const bgStars = Array.from({ length: 130 }, () => ({
-      x: Math.random() * 960,
-      y: Math.random() * 520,
-      r: Math.random() * 1.6 + 0.4,
-      alpha: Math.random() * 0.7 + 0.2
+    const stage = el('div', { class: 'orb-stage' }, [canvas, modalHelp]);
+
+    // O'ng ustun: Boshqaruv va Telemetriya paneli
+    const levelSel = el('select', { class: 'orb-btn', style: 'background:#0f172a;text-align:left;flex:3;' });
+    LEVELS.forEach((lv, i) => levelSel.appendChild(el('option', { value: String(i), text: lv.name })));
+    const btnHelp = el('button', { type: 'button', class: 'orb-btn', style: 'flex:1;', text: '❓ Qoidalar' });
+
+    const lblStars = el('div', { style: 'font-weight:700;color:#fbbf24;', text: '★ Yulduzlar: 0 / 3' });
+    const lblVel = el('div', { style: 'font-family:monospace;', text: 'Tezlik (v): 0.0 km/s' });
+    const lblEnergy = el('div', { style: 'font-family:monospace;', text: 'Energiya (E): 0.0 J' });
+
+    const bodyBtns = {};
+    const bodyRow = el('div', { class: 'orb-row', style: 'margin-top:6px;' });
+    Object.entries(BODY_TYPES).forEach(([key, info]) => {
+      const b = el('button', { type: 'button', class: 'orb-btn', text: info.label });
+      bodyBtns[key] = b;
+      bodyRow.appendChild(b);
+    });
+
+    const btnBoost = el('button', { type: 'button', class: 'orb-boost', text: '🔥 BOOST (1)' });
+    const btnSlow = el('button', { type: 'button', class: 'orb-btn', text: '🐢 Slow-Mo' });
+    const btnVec = el('button', { type: 'button', class: 'orb-btn active', text: '📐 Fg Vektor' });
+    const btnReset = el('button', { type: 'button', class: 'orb-btn', text: '↺ Qayta' });
+    const btnSound = el('button', { type: 'button', class: 'orb-btn active', text: '🔊 Ovoz' });
+
+    const sidePanel = el('div', { class: 'orb-side' }, [
+      el('div', { class: 'orb-box' }, [
+        el('div', { class: 'orb-row' }, [levelSel, btnHelp]),
+        el('div', { style: 'margin-top:8px;display:flex;justify-content:space-between;' }, [lblStars])
+      ]),
+      el('div', { class: 'orb-box' }, [
+        el('div', { style: 'font-weight:600;color:#94a3b8;', text: 'Asosiy osmon jismini tanlang:' }),
+        bodyRow
+      ]),
+      el('div', { class: 'orb-box' }, [
+        el('div', { style: 'font-weight:600;color:#94a3b8;margin-bottom:4px;', text: 'Jonli Telemetriya:' }),
+        lblVel,
+        lblEnergy
+      ]),
+      btnBoost,
+      el('div', { class: 'orb-row' }, [btnSlow, btnVec]),
+      el('div', { class: 'orb-row' }, [btnReset, btnSound])
+    ]);
+
+    host.appendChild(el('div', { class: 'orb-grid' }, [stage, sidePanel]));
+    const bgStars = Array.from({ length: 140 }, () => ({
+      x: Math.random() * 860, y: Math.random() * 540,
+      r: Math.random() * 1.6 + 0.4, a: Math.random() * 0.7 + 0.2
     }));
 
     const st = {
-      lvlIdx: 0,
-      time: 0,
-      launched: false,
-      won: false,
-      crashed: false,
-      showVectors: true,
-      slowMo: false,
-      dragging: false,
-      dragPos: { x: 0, y: 0 },
+      lvlIdx: 0, selectedType: 'earth', time: 0,
+      launched: false, won: false, crashed: false,
+      showVec: true, slowMo: false, dragging: false, dragPos: { x: 0, y: 0 },
       ship: { x: 0, y: 0, vx: 0, vy: 0, angle: 0, boosts: 1 },
-      bodies: [],
-      stars: [],
-      trail: [],
-      particles: []
+      bodies: [], stars: [], trail: [], particles: []
     };
+
+    function syncBodyButtons() {
+      Object.entries(bodyBtns).forEach(([k, btn]) => btn.classList.toggle('active', k === st.selectedType));
+    }
+
+    function applyBodyType(typeKey) {
+      st.selectedType = typeKey;
+      syncBodyButtons();
+      if (st.bodies.length > 0) {
+        const spec = BODY_TYPES[typeKey];
+        Object.assign(st.bodies, spec);
+      }
+    }
 
     function loadLevel(idx) {
       st.lvlIdx = (idx + LEVELS.length) % LEVELS.length;
@@ -158,32 +203,32 @@ window.CURRENT_TOPIC = {
       const lv = LEVELS[st.lvlIdx];
       st.time = 0; st.launched = false; st.won = false; st.crashed = false;
       st.ship = { x: lv.ship.x, y: lv.ship.y, vx: 0, vy: 0, angle: 0, boosts: lv.boostMax };
-      st.bodies = lv.bodies.map(b => ({ ...b, curX: b.x, curY: b.y }));
+      st.bodies = lv.bodies.map(b => {
+        const spec = BODY_TYPES[b.type];
+        return { ...b, ...spec, curX: b.x, curY: b.y };
+      });
+      st.selectedType = lv.bodies.type;
+      syncBodyButtons();
       st.stars = lv.stars.map(s => ({ ...s, collected: false }));
       st.trail = []; st.particles = [];
-      hudLevel.textContent = lv.name;
-      hudStars.textContent = '★ 0/' + st.stars.length;
+      btnBoost.textContent = `🔥 BOOST (${st.ship.boosts})`;
+      btnBoost.disabled = true;
+      lblStars.textContent = `★ Yulduzlar: 0 / ${st.stars.length}`;
     }
 
-    function spawnParticles(x, y, color, count = 18, speed = 130) {
+    function spawnParticles(x, y, color, count = 20, speed = 140) {
       for (let i = 0; i < count; i++) {
-        const a = Math.random() * Math.PI * 2;
-        const sp = (Math.random() * 0.7 + 0.3) * speed;
+        const a = Math.random() * 6.283, sp = (Math.random() * 0.7 + 0.3) * speed;
         st.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, color });
       }
     }
 
-    function getGravityAcc(px, py, bodiesList) {
+    function getGravityAcc(px, py) {
       let ax = 0, ay = 0;
-      for (const b of bodiesList) {
+      for (const b of st.bodies) {
         const dx = b.curX - px, dy = b.curY - py;
-        const r2 = dx * dx + dy * dy;
-        const r = Math.sqrt(r2);
-        if (r > 5) {
-          const a = b.mass / r2;
-          ax += (a * dx) / r;
-          ay += (a * dy) / r;
-        }
+        const r2 = dx * dx + dy * dy, r = Math.sqrt(r2);
+        if (r > 6) { const a = b.mass / r2; ax += (a * dx) / r; ay += (a * dy) / r; }
       }
       return { ax, ay };
     }
@@ -191,60 +236,140 @@ window.CURRENT_TOPIC = {
     function triggerBoost() {
       if (!st.launched || st.won || st.crashed || st.ship.boosts <= 0) return;
       st.ship.boosts--;
+      btnBoost.textContent = `🔥 BOOST (${st.ship.boosts})`;
+      btnBoost.disabled = st.ship.boosts <= 0;
       const sp = Math.hypot(st.ship.vx, st.ship.vy) || 1;
-      const boostPower = 115;
-      st.ship.vx += (st.ship.vx / sp) * boostPower;
-      st.ship.vy += (st.ship.vy / sp) * boostPower;
-      spawnParticles(st.ship.x, st.ship.y, '#38bdf8', 24, 160);
-      playTone(190, 'sawtooth', 0.28, 0.11, 520);
+      st.ship.vx += (st.ship.vx / sp) * 125;
+      st.ship.vy += (st.ship.vy / sp) * 125;
+      spawnParticles(st.ship.x, st.ship.y, '#38bdf8', 26, 170);
+      playTone(185, 'sawtooth', 0.28, 0.12, 540);
     }
 
-    // Sichqoncha bilan tortib uchirish (Slingshot)
-    function getCanvasCoords(e) {
+    // Haqiqiy kosmik kema chizish (Shuttl / Raketa)
+    function drawSpaceship(x, y, angle, thrusting) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+
+      // Reaktiv dvigatel plazma olovi
+      if (thrusting) {
+        const flameLen = 18 + Math.random() * 10;
+        const fg = ctx.createLinearGradient(-12, 0, -12 - flameLen, 0);
+        fg.addColorStop(0, '#ffffff'); fg.addColorStop(0.4, '#38bdf8'); fg.addColorStop(1, 'transparent');
+        ctx.fillStyle = fg;
+        ctx.beginPath(); ctx.moveTo(-11, -5); ctx.lineTo(-12 - flameLen, 0); ctx.lineTo(-11, 5); ctx.closePath(); ctx.fill();
+      }
+
+      // Orqa qanotlar (stabilizatorlar)
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath(); ctx.moveTo(-4, -5); ctx.lineTo(-14, -14); ctx.lineTo(-11, -4); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-4, 5); ctx.lineTo(-14, 14); ctx.lineTo(-11, 4); ctx.closePath(); ctx.fill();
+
+      // Dvigatel soplosi
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(-14, -5, 4, 10);
+
+      // Asosiy metall korpus
+      const bodyGrad = ctx.createLinearGradient(0, -8, 0, 8);
+      bodyGrad.addColorStop(0, '#f8fafc'); bodyGrad.addColorStop(0.5, '#cbd5e1'); bodyGrad.addColorStop(1, '#64748b');
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.moveTo(19, 0);
+      ctx.quadraticCurveTo(8, -9, -11, -7);
+      ctx.lineTo(-11, 7);
+      ctx.quadraticCurveTo(8, 9, 19, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      // Burun konusi
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.moveTo(19, 0); ctx.lineTo(12, -3.5); ctx.lineTo(12, 3.5); ctx.closePath(); ctx.fill();
+
+      // Oynali kabina (Illuminator)
+      ctx.fillStyle = '#0284c7'; ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.ellipse(3, 0, 5, 3, 0, 0, 6.283); ctx.fill(); ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // Sayyora / Yulduz / Qora tuynuk chizish
+    function drawCelestialBody(b) {
+      ctx.save();
+      // Tortishish maydoni halqalari
+      ctx.strokeStyle = 'rgba(148,163,184,0.12)'; ctx.lineWidth = 1;
+      [1.7, 2.4].forEach(m => { ctx.beginPath(); ctx.arc(b.curX, b.curY, b.r * m, 0, 6.283); ctx.stroke(); });
+
+      if (b.blackHole) {
+        const g = ctx.createRadialGradient(b.curX, b.curY, b.r * 0.7, b.curX, b.curY, b.r * 2.5);
+        g.addColorStop(0, '#000'); g.addColorStop(0.4, '#f97316'); g.addColorStop(0.7, '#7c2d12'); g.addColorStop(1, 'transparent');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.curX, b.curY, b.r * 2.5, 0, 6.283); ctx.fill();
+        ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(b.curX, b.curY, b.r, 0, 6.283); ctx.fill();
+      } else {
+        const g = ctx.createRadialGradient(b.curX - b.r * 0.3, b.curY - b.r * 0.3, 4, b.curX, b.curY, b.r);
+        g.addColorStop(0, '#ffffff'); g.addColorStop(0.3, b.color); g.addColorStop(1, b.isSun ? '#ea580c' : '#0f172a');
+        ctx.fillStyle = g; ctx.shadowColor = b.glow; ctx.shadowBlur = b.isSun ? 32 : 18;
+        ctx.beginPath(); ctx.arc(b.curX, b.curY, b.r, 0, 6.283); ctx.fill();
+
+        if (b.ring) {
+          ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(253,224,71,0.55)'; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.ellipse(b.curX, b.curY, b.r * 1.75, b.r * 0.42, -0.32, 0, 6.283); ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+    function getPointerPos(e) {
       const rect = canvas.getBoundingClientRect();
+      const t = e.touches ? e.touches : e;
       return {
-        x: ((e.clientX - rect.left) / rect.width) * canvas.width,
-        y: ((e.clientY - rect.top) / rect.height) * canvas.height
+        x: ((t.clientX - rect.left) / rect.width) * canvas.width,
+        y: ((t.clientY - rect.top) / rect.height) * canvas.height
       };
     }
 
-    canvas.addEventListener('mousedown', e => {
+    function onStartDrag(e) {
       if (st.won || st.crashed) { loadLevel(st.won ? st.lvlIdx + 1 : st.lvlIdx); return; }
       if (st.launched) return;
-      const p = getCanvasCoords(e);
-      if (Math.hypot(p.x - st.ship.x, p.y - st.ship.y) < 48) {
+      const p = getPointerPos(e);
+      if (Math.hypot(p.x - st.ship.x, p.y - st.ship.y) < 55) {
         st.dragging = true;
         st.dragPos = p;
       }
-    });
+    }
 
-    window.addEventListener('mousemove', e => {
+    function onMoveDrag(e) {
       if (!st.dragging) return;
-      st.dragPos = getCanvasCoords(e);
-    });
+      if (e.cancelable) e.preventDefault();
+      st.dragPos = getPointerPos(e);
+    }
 
-    window.addEventListener('mouseup', () => {
+    function onEndDrag() {
       if (!st.dragging) return;
       st.dragging = false;
-      const dx = st.ship.x - st.dragPos.x;
-      const dy = st.ship.y - st.dragPos.y;
-      const dist = Math.min(Math.hypot(dx, dy), 160);
-      if (dist > 10) {
-        const angle = Math.atan2(dy, dx);
-        const speed = dist * 2.45;
-        st.ship.vx = Math.cos(angle) * speed;
-        st.ship.vy = Math.sin(angle) * speed;
-        st.ship.angle = angle;
+      const dx = st.ship.x - st.dragPos.x, dy = st.ship.y - st.dragPos.y;
+      const dist = Math.min(Math.hypot(dx, dy), 170);
+      if (dist > 12) {
+        const ang = Math.atan2(dy, dx), sp = dist * 2.45;
+        st.ship.vx = Math.cos(ang) * sp;
+        st.ship.vy = Math.sin(ang) * sp;
+        st.ship.angle = ang;
         st.launched = true;
-        spawnParticles(st.ship.x, st.ship.y, '#f59e0b', 20, 110);
-        playTone(140, 'triangle', 0.35, 0.12, 420);
+        btnBoost.disabled = st.ship.boosts <= 0;
+        spawnParticles(st.ship.x, st.ship.y, '#38bdf8', 22, 120);
+        playTone(145, 'triangle', 0.35, 0.12, 430);
       }
-    });
-    function update(dt) {
-      const stepDt = st.slowMo ? dt * 0.32 : dt;
-      st.time += stepDt;
+    }
 
-      // Harakatlanuvchi sayyoralar orbitasi
+    canvas.addEventListener('mousedown', onStartDrag);
+    window.addEventListener('mousemove', onMoveDrag);
+    window.addEventListener('mouseup', onEndDrag);
+    canvas.addEventListener('touchstart', onStartDrag, { passive: false });
+    window.addEventListener('touchmove', onMoveDrag, { passive: false });
+    window.addEventListener('touchend', onEndDrag);
+
+    function update(dt) {
+      const sdtTotal = st.slowMo ? dt * 0.32 : dt;
+      st.time += sdtTotal;
+
       for (const b of st.bodies) {
         if (b.orbit) {
           const ang = st.time * b.orbit.speed + b.orbit.phase;
@@ -253,196 +378,173 @@ window.CURRENT_TOPIC = {
         }
       }
 
-      // Zarrachalar animatsiyasi
       st.particles = st.particles.filter(p => {
-        p.x += p.vx * stepDt; p.y += p.vy * stepDt; p.life -= stepDt * 1.8;
+        p.x += p.vx * sdtTotal; p.y += p.vy * sdtTotal; p.life -= sdtTotal * 1.8;
         return p.life > 0;
       });
 
       const lv = LEVELS[st.lvlIdx];
-      let ek = 0, ep = 0;
+      let ep = 0;
 
       if (st.launched && !st.won && !st.crashed) {
-        // 2-bosqichli yarim-implicit Eyler / Verle integratori (yuqori aniqlik)
-        const sub = 4, sdt = stepDt / sub;
+        const sub = 4, sdt = sdtTotal / sub;
         for (let i = 0; i < sub; i++) {
-          const { ax, ay } = getGravityAcc(st.ship.x, st.ship.y, st.bodies);
-          st.ship.vx += ax * sdt;
-          st.ship.vy += ay * sdt;
-          st.ship.x += st.ship.vx * sdt;
-          st.ship.y += st.ship.vy * sdt;
+          const { ax, ay } = getGravityAcc(st.ship.x, st.ship.y);
+          st.ship.vx += ax * sdt; st.ship.vy += ay * sdt;
+          st.ship.x += st.ship.vx * sdt; st.ship.y += st.ship.vy * sdt;
         }
         st.ship.angle = Math.atan2(st.ship.vy, st.ship.vx);
         st.trail.push({ x: st.ship.x, y: st.ship.y, v: Math.hypot(st.ship.vx, st.ship.vy) });
-        if (st.trail.length > 180) st.trail.shift();
+        if (st.trail.length > 190) st.trail.shift();
 
-        // Sayyoralar bilan to'qnashuv
         for (const b of st.bodies) {
-          if (Math.hypot(st.ship.x - b.curX, st.ship.y - b.curY) <= b.r + 7) {
-            st.crashed = true;
+          if (Math.hypot(st.ship.x - b.curX, st.ship.y - b.curY) <= b.r + 8) {
+            st.crashed = true; btnBoost.disabled = true;
             spawnParticles(st.ship.x, st.ship.y, '#ef4444', 45, 220);
             playTone(110, 'sawtooth', 0.55, 0.16, 35);
           }
         }
 
-        // Yulduz kapsulalarini yig'ish
         for (const s of st.stars) {
-          if (!s.collected && Math.hypot(st.ship.x - s.x, st.ship.y - s.y) < 22) {
+          if (!s.collected && Math.hypot(st.ship.x - s.x, st.ship.y - s.y) < 23) {
             s.collected = true;
             spawnParticles(s.x, s.y, '#fbbf24', 20, 120);
             playTone(660, 'sine', 0.22, 0.1, 990);
             const got = st.stars.filter(x => x.collected).length;
-            hudStars.textContent = `★ ${got}/${st.stars.length}`;
+            lblStars.textContent = `★ Yulduzlar: ${got} / ${st.stars.length}`;
           }
         }
 
-        // Portalga (nishonga) yetib borish
-        if (Math.hypot(st.ship.x - lv.goal.x, st.ship.y - lv.goal.y) <= lv.goal.r + 6) {
-          st.won = true;
+        if (Math.hypot(st.ship.x - lv.goal.x, st.ship.y - lv.goal.y) <= lv.goal.r + 7) {
+          st.won = true; btnBoost.disabled = true;
           spawnParticles(lv.goal.x, lv.goal.y, '#10b981', 50, 210);
           playTone(440, 'triangle', 0.45, 0.14, 880);
         }
 
-        // Koinot chegarasidan chiqib ketish
-        if (st.ship.x < -80 || st.ship.x > canvas.width + 80 || st.ship.y < -80 || st.ship.y > canvas.height + 80) {
-          st.crashed = true;
+        if (st.ship.x < -90 || st.ship.x > canvas.width + 90 || st.ship.y < -90 || st.ship.y > canvas.height + 90) {
+          st.crashed = true; btnBoost.disabled = true;
           playTone(140, 'sine', 0.4, 0.1, 50);
         }
       }
 
-      // Telemetriya (v, Ek, Ep)
       const vMag = Math.hypot(st.ship.vx, st.ship.vy);
-      ek = 0.5 * vMag * vMag * 0.001;
+      const ek = 0.5 * vMag * vMag * 0.001;
       for (const b of st.bodies) {
         const r = Math.max(Math.hypot(st.ship.x - b.curX, st.ship.y - b.curY), b.r);
         ep -= (b.mass / r) * 0.1;
       }
-      hudVel.textContent = `v: ${(vMag * 0.04).toFixed(1)} km/s`;
-      hudEnergy.textContent = `E: ${(ek + ep).toFixed(1)} | Boost: ${st.ship.boosts}`;
+      lblVel.textContent = `Tezlik (v): ${(vMag * 0.04).toFixed(1)} km/s`;
+      lblEnergy.textContent = `Energiya (E): ${(ek + ep).toFixed(1)} J`;
     }
-
     function draw() {
       const w = canvas.width, h = canvas.height, lv = LEVELS[st.lvlIdx];
       ctx.fillStyle = '#030712';
       ctx.fillRect(0, 0, w, h);
 
-      // Yulduzli osmon
       for (const s of bgStars) {
-        ctx.fillStyle = `rgba(226,232,240,${s.alpha})`;
-        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.28); ctx.fill();
+        ctx.fillStyle = `rgba(226,232,240,${s.a})`;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
       }
 
-      // Portal (Maqsad nuqtasi)
+      // Portal (Maqsad)
       const pulse = Math.sin(st.time * 5) * 4;
       ctx.save();
       ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(lv.goal.x, lv.goal.y, lv.goal.r + pulse, 0, 6.28); ctx.stroke();
-      ctx.fillStyle = 'rgba(16,185,129,0.16)';
-      ctx.beginPath(); ctx.arc(lv.goal.x, lv.goal.y, lv.goal.r, 0, 6.28); ctx.fill();
+      ctx.beginPath(); ctx.arc(lv.goal.x, lv.goal.y, lv.goal.r + pulse, 0, 6.283); ctx.stroke();
+      ctx.fillStyle = 'rgba(16,185,129,0.18)';
+      ctx.beginPath(); ctx.arc(lv.goal.x, lv.goal.y, lv.goal.r, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#6ee7b7'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('PORTAL', lv.goal.x, lv.goal.y - lv.goal.r - 10);
       ctx.restore();
 
-      // Yulduz kapsulalari
       for (const s of st.stars) {
         if (s.collected) continue;
         ctx.save();
         ctx.fillStyle = '#fbbf24'; ctx.shadowColor = '#fbbf24'; ctx.shadowBlur = 10;
-        ctx.beginPath(); ctx.arc(s.x, s.y, 7, 0, 6.28); ctx.fill();
+        ctx.beginPath(); ctx.arc(s.x, s.y, 7, 0, 6.283); ctx.fill();
         ctx.restore();
       }
 
-      // Sayyoralar va Qora tuynuklar
-      for (const b of st.bodies) {
-        ctx.save();
-        if (b.blackHole) {
-          const grad = ctx.createRadialGradient(b.curX, b.curY, b.r * 0.7, b.curX, b.curY, b.r * 2.3);
-          grad.addColorStop(0, '#000'); grad.addColorStop(0.45, '#f97316'); grad.addColorStop(1, 'transparent');
-          ctx.fillStyle = grad;
-          ctx.beginPath(); ctx.arc(b.curX, b.curY, b.r * 2.3, 0, 6.28); ctx.fill();
-          ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(b.curX, b.curY, b.r, 0, 6.28); ctx.fill();
-        } else {
-          const grad = ctx.createRadialGradient(b.curX - b.r * 0.3, b.curY - b.r * 0.3, 4, b.curX, b.curY, b.r);
-          grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.35, b.color); grad.addColorStop(1, '#0f172a');
-          ctx.fillStyle = grad; ctx.shadowColor = b.color; ctx.shadowBlur = 18;
-          ctx.beginPath(); ctx.arc(b.curX, b.curY, b.r, 0, 6.28); ctx.fill();
-          if (b.ring) {
-            ctx.strokeStyle = 'rgba(226,232,240,0.45)'; ctx.lineWidth = 4;
-            ctx.beginPath(); ctx.ellipse(b.curX, b.curY, b.r * 1.65, b.r * 0.42, -0.35, 0, 6.28); ctx.stroke();
-          }
-        }
-        ctx.restore();
-      }
+      for (const b of st.bodies) drawCelestialBody(b);
 
-      // Tortishish vektorlari (Fg)
-      if (st.showVectors && !st.crashed) {
+      if (st.showVec && !st.crashed) {
         for (const b of st.bodies) {
-          const dx = b.curX - st.ship.x, dy = b.curY - st.ship.y;
-          const dist = Math.hypot(dx, dy);
-          const len = Math.min(90, (b.mass / (dist * dist)) * 1100);
+          const dx = b.curX - st.ship.x, dy = b.curY - st.ship.y, dist = Math.hypot(dx, dy);
+          const len = Math.min(95, (b.mass / (dist * dist)) * 1150);
           if (len > 4) {
-            ctx.strokeStyle = 'rgba(56,189,248,0.55)'; ctx.lineWidth = 1.5;
+            ctx.strokeStyle = 'rgba(56,189,248,0.6)'; ctx.lineWidth = 1.6;
             ctx.beginPath(); ctx.moveTo(st.ship.x, st.ship.y);
             ctx.lineTo(st.ship.x + (dx / dist) * len, st.ship.y + (dy / dist) * len); ctx.stroke();
           }
         }
       }
 
-      // Trayektoriya bashorat radari (tortish paytida)
+      // Aqlli trayektoriya bashorati (yashil = portal, qizil = to'qnashuv)
       if (st.dragging) {
         const dx = st.ship.x - st.dragPos.x, dy = st.ship.y - st.dragPos.y;
-        const dist = Math.min(Math.hypot(dx, dy), 160);
+        const dist = Math.min(Math.hypot(dx, dy), 170);
         const ang = Math.atan2(dy, dx), sp = dist * 2.45;
         let px = st.ship.x, py = st.ship.y, pvx = Math.cos(ang) * sp, pvy = Math.sin(ang) * sp;
+        const pts = [];
+        let outcome = 'neutral';
 
-        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(st.ship.x, st.ship.y); ctx.lineTo(st.ship.x + Math.cos(ang) * dist, st.ship.y + Math.sin(ang) * dist); ctx.stroke();
-
-        ctx.fillStyle = 'rgba(56,189,248,0.65)';
-        for (let i = 0; i < 45; i++) {
-          const { ax, ay } = getGravityAcc(px, py, st.bodies);
-          pvx += ax * 0.025; pvy += ay * 0.025; px += pvx * 0.025; py += pvy * 0.025;
-          if (i % 2 === 0) { ctx.beginPath(); ctx.arc(px, py, 2.2, 0, 6.28); ctx.fill(); }
+        for (let i = 0; i < 85; i++) {
+          const { ax, ay } = getGravityAcc(px, py);
+          pvx += ax * 0.022; pvy += ay * 0.022; px += pvx * 0.022; py += pvy * 0.022;
+          pts.push({ x: px, y: py });
+          if (st.bodies.some(b => Math.hypot(px - b.curX, py - b.curY) <= b.r + 6)) { outcome = 'hit'; break; }
+          if (Math.hypot(px - lv.goal.x, py - lv.goal.y) <= lv.goal.r + 5) { outcome = 'goal'; break; }
         }
+
+        const predColor = outcome === 'goal' ? '#10b981' : (outcome === 'hit' ? '#ef4444' : '#38bdf8');
+        ctx.strokeStyle = predColor; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(st.ship.x, st.ship.y);
+        ctx.lineTo(st.ship.x + Math.cos(ang) * dist, st.ship.y + Math.sin(ang) * dist); ctx.stroke();
+
+        ctx.fillStyle = predColor;
+        pts.forEach((p, idx) => {
+          if (idx % 2 === 0) { ctx.beginPath(); ctx.arc(p.x, p.y, 2.3, 0, 6.283); ctx.fill(); }
+        });
       }
 
-      // Kema izi (tezlikka qarab ko'kdan olovrangga o'zgaradi)
       for (let i = 1; i < st.trail.length; i++) {
-        const p0 = st.trail[i - 1], p1 = st.trail[i];
-        ctx.strokeStyle = p1.v > 290 ? 'rgba(249,115,22,0.75)' : 'rgba(56,189,248,0.6)';
-        ctx.lineWidth = 2.4;
+        const p0 = st.trail[i - 1], p1 = st.trail;
+        ctx.strokeStyle = p1.v > 290 ? 'rgba(249,115,22,0.8)' : 'rgba(56,189,248,0.65)';
+        ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
       }
 
-      // Zarrachalar
       for (const p of st.particles) {
-        ctx.globalAlpha = Math.max(0, p.life);
-        ctx.fillStyle = p.color;
-        ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, 6.28); ctx.fill();
+        ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, 6.283); ctx.fill();
       }
       ctx.globalAlpha = 1;
 
-      // Kosmik kema
       if (!st.crashed) {
-        ctx.save();
-        ctx.translate(st.ship.x, st.ship.y);
-        ctx.rotate(st.ship.angle);
-        ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-10, -8); ctx.lineTo(-6, 0); ctx.lineTo(-10, 8); ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        ctx.restore();
+        if (!st.launched && !st.dragging) {
+          ctx.strokeStyle = 'rgba(56,189,248,0.55)'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(st.ship.x, st.ship.y, 26 + Math.sin(st.time * 5) * 4, 0, 6.283); ctx.stroke();
+          ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+          ctx.fillText('← Kemani orqaga torting', st.ship.x - 32, st.ship.y - 36);
+        }
+        drawSpaceship(st.ship.x, st.ship.y, st.ship.angle, st.launched && !st.won);
       }
 
-      // G'alaba / Mag'lubiyat banneri
       if (st.won || st.crashed) {
-        ctx.fillStyle = 'rgba(3,7,18,0.72)'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = 'rgba(3,7,18,0.74)'; ctx.fillRect(0, 0, w, h);
         ctx.fillStyle = st.won ? '#10b981' : '#ef4444';
-        ctx.font = 'bold 28px sans-serif'; ctx.textAlign = 'center';
+        ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center';
         ctx.fillText(st.won ? 'ORBITA ZABT ETILDI! (Keyingi bosqich uchun bosing)' : 'KEMA HALOKATGA UCHRADI! (Qayta urinish uchun bosing)', w / 2, h / 2);
       }
     }
 
-    // Tugmalar va klaviatura hodisalari
+    // Tugmalar va hodisalar
+    Object.entries(bodyBtns).forEach(([k, btn]) => { btn.onclick = () => applyBodyType(k); });
+    btnHelp.onclick = () => { modalHelp.style.display = 'flex'; };
+    btnCloseHelp.onclick = () => { modalHelp.style.display = 'none'; };
+    btnBoost.onclick = triggerBoost;
     btnReset.onclick = () => loadLevel(st.lvlIdx);
-    btnVectors.onclick = () => { st.showVectors = !st.showVectors; btnVectors.classList.toggle('active', st.showVectors); };
+    btnVec.onclick = () => { st.showVec = !st.showVec; btnVec.classList.toggle('active', st.showVec); };
     btnSlow.onclick = () => { st.slowMo = !st.slowMo; btnSlow.classList.toggle('active', st.slowMo); };
     btnSound.onclick = () => { soundOn = !soundOn; btnSound.textContent = soundOn ? '🔊 Ovoz' : '🔇 Ovoz'; btnSound.classList.toggle('active', soundOn); };
     levelSel.onchange = () => loadLevel(Number(levelSel.value));
