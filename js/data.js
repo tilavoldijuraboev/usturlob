@@ -9,3 +9,49 @@ const SITE_DATA = {
     { id: "slate", name: "Grafit Kulrang", color: "#38bdf8" },
     { id: "rose", name: "Atirgul", color: "#f43f5e" }
   ],
+  sections: [
+    {
+      id: "fizika",
+      title: "Fizika",
+      icon: "⚛️",
+      desc: "",
+      items: [
+        { id: "fiz_mavzular", title: "Mavzular", icon: "📚", viewType: "list", items: typeof FIZ_MAVZULAR !== "undefined" ? FIZ_MAVZULAR : [] },
+        { id: "fiz_masalalar", title: "Masalalar yechimlari", icon: "📝", viewType: "list", items: typeof FIZ_MASALALAR !== "undefined" ? FIZ_MASALALAR : [] },
+        { id: "fiz_lab", title: "Elektron laboratoriya", icon: "🔬", items: typeof FIZ_LAB !== "undefined" ? FIZ_LAB : [] },
+        { id: "fiz_oyinlar", title: "O'yinlar", icon: "🎮", items: typeof FIZ_OYINLAR !== "undefined" ? FIZ_OYINLAR : [] },
+        { id: "fiz_jadvallar", title: "Jadvallar", icon: "📊", viewType: "list", items: typeof FIZ_JADVALLAR !== "undefined" ? FIZ_JADVALLAR : [] },
+        { id: "fiz_materiallar", title: "O'quv materiallari", icon: "📂", viewType: "list", items: typeof FIZ_MATERIALLAR !== "undefined" ? FIZ_MATERIALLAR : [] }
+      ]
+    },
+    { id: "matematika", title: "Matematika", icon: "📐", desc: "", items: [] },
+    { id: "kimyo", title: "Kimyo", icon: "🧪", desc: "", items: [] },
+    { id: "biologiya", title: "Biologiya", icon: "🧬", desc: "", items: [] },
+    { id: "blog", title: "Blog", icon: "✍️", desc: "", items: [] },
+    { id: "kalkulyator", title: "Kalkulyatorlar", icon: "🧮", desc: "", items: [] }
+  ]
+};
+
+const USTURLOB = {
+  add(sectionId, subId, newItems) {
+    if (!Array.isArray(newItems)) return;
+    const sec = SITE_DATA.sections.find(s => s.id === sectionId);
+    if (!sec) return;
+
+    if (!subId) {
+      sec.items.push(...newItems);
+      return;
+    }
+
+    const sub = sec.items.find(i => i.id === subId);
+    if (sub) {
+      sub.items.push(...newItems);
+    }
+  },
+
+  addSection(sectionObj) {
+    if (sectionObj && sectionObj.id) {
+      SITE_DATA.sections.push(sectionObj);
+    }
+  }
+};
