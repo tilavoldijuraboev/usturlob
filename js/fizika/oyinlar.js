@@ -22,6 +22,13 @@ const FIZ_OYINLAR = [
     title: "4. Furye Qulfi (To'lqin Interferensiyasi)",
     icon: "〰️",
     file: "js/fizika/oyinlar/04-furye-qulfi.js"
+  },
+    {
+    id: "oyin_05_tokamak",
+    title: "5. Tokamak Plazma (Lorens Kuchi va Magnit Tuzoq)",
+    icon: "🧲",
+    file: "js/fizika/oyinlar/05-tokamak-plazma.js"
   }
+
 
 ];
