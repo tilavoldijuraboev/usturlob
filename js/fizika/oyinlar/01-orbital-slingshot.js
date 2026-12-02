@@ -232,12 +232,17 @@ window.CURRENT_TOPIC = {
       }
     }
 
-    function getGravityAcc(px, py) {
+      function getGravityAcc(px, py) {
+      const G = 1350;
       let ax = 0, ay = 0;
       for (const b of st.bodies) {
         const dx = b.curX - px, dy = b.curY - py;
         const r2 = dx * dx + dy * dy, r = Math.sqrt(r2);
-        if (r > 6) { const a = b.mass / r2; ax += (a * dx) / r; ay += (a * dy) / r; }
+        if (r > 12) {
+          const a = (G * b.mass) / r2;
+          ax += (a * dx) / r;
+          ay += (a * dy) / r;
+        }
       }
       return { ax, ay };
     }
