@@ -296,7 +296,7 @@ window.CURRENT_TOPIC = {
         }
       }
 
-      // Lazer darvozalarni tekshirish
+           // Lazer darvozalarni tekshirish
       const shipLeft = SHIP_SCREEN_X - curLen * 0.46;
       const shipRight = SHIP_SCREEN_X + curLen * 0.46;
 
@@ -304,6 +304,18 @@ window.CURRENT_TOPIC = {
         const gx = SHIP_SCREEN_X + (g.x - st.dist);
         const cycle = ((st.earthTime + g.phase) % g.period) / g.period;
         const isOpen = cycle < g.openRatio;
+
+        if (gx >= shipLeft && gx <= shipRight) {
+          const inGap = Math.abs(st.shipY - g.gapY) < (g.gapH / 2 - 11);
+          // Metall devorga urilsa YOKI lazer yoniq (!isOpen) paytda o'rtadan o'tsa -> halokat
+          if (!inGap || !isOpen) {
+            st.crashed = true;
+            spawnBurst(SHIP_SCREEN_X, st.shipY, '#ef4444', 45);
+            playTone(105, 'sawtooth', 0.5, 0.15, 35);
+          }
+        }
+      }
+
 
         // Darvoza yopiq paytda kemaning biror qismi lazer chizig'ida bo'lsa
         if (!isOpen && gx >= shipLeft && gx <= shipRight) {
