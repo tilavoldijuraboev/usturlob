@@ -1,24 +1,26 @@
 window.CURRENT_TOPIC = {
-  headerTitle: "〰️ Furye Qulfi — To'lqin Interferensiyasi",
+  headerTitle: "〰️ Furye Qulfi — Kladni Plitasi va Akustik Rezonans",
   content: String.raw`
 <style>
-  .fur-wrap { max-width: 1080px; margin: 0 auto; user-select: none; }
-  .fur-grid { display: grid; grid-template-columns: 2.3fr 1fr; gap: 12px; align-items: stretch; }
-  .fur-stage { border-radius: 14px; overflow: hidden; border: 1px solid rgba(16,185,129,0.35); background: #040911; box-shadow: 0 10px 28px rgba(0,0,0,0.45); }
-  .fur-cnv { display: block; width: 100%; height: 100%; }
-  .fur-side { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 12px; border-radius: 14px; background: #0f172a; border: 1px solid rgba(148,163,184,0.25); color: #e2e8f0; font-size: 0.85em; }
-  .fur-box { padding: 8px 10px; border-radius: 10px; background: rgba(30,41,59,0.75); border: 1px solid rgba(148,163,184,0.18); }
-  .fur-row { display: flex; gap: 6px; align-items: center; }
-  .fur-btn { flex: 1; padding: 7px 8px; border-radius: 8px; border: 1px solid rgba(16,185,129,0.4); background: rgba(16,185,129,0.14); color: #a7f3d0; cursor: pointer; font-weight: 600; font-size: 0.84em; transition: 0.15s; text-align: center; }
-  .fur-btn:hover, .fur-btn.active { background: #059669; color: #fff; border-color: #34d399; }
-  .fur-sl { width: 100%; accent-color: #10b981; cursor: pointer; margin-top: 3px; }
-  .fur-help { display: none; padding: 8px 10px; border-radius: 8px; background: rgba(16,185,129,0.12); border-left: 3px solid #10b981; font-size: 0.82em; line-height: 1.45; color: #cbd5e1; }
-  @media (max-width: 840px) { .fur-grid { grid-template-columns: 1fr; } }
+  .chl-wrap { max-width: 1120px; margin: 0 auto; user-select: none; }
+  .chl-grid { display: grid; grid-template-columns: 2.35fr 1fr; gap: 12px; align-items: stretch; }
+  .chl-stage { border-radius: 14px; overflow: hidden; border: 1px solid rgba(16,185,129,0.38); background: #04070f; box-shadow: 0 12px 32px rgba(0,0,0,0.5); }
+  .chl-cnv { display: block; width: 100%; height: 100%; cursor: pointer; }
+  .chl-side { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 12px; border-radius: 14px; background: #0f172a; border: 1px solid rgba(148,163,184,0.25); color: #e2e8f0; font-size: 0.85em; }
+  .chl-box { padding: 8px 10px; border-radius: 10px; background: rgba(30,41,59,0.78); border: 1px solid rgba(148,163,184,0.18); }
+  .chl-row { display: flex; gap: 6px; align-items: center; }
+  .chl-btn { flex: 1; padding: 7px 8px; border-radius: 8px; border: 1px solid rgba(16,185,129,0.45); background: rgba(16,185,129,0.15); color: #a7f3d0; cursor: pointer; font-weight: 600; font-size: 0.84em; transition: 0.15s; text-align: center; }
+  .chl-btn:hover, .chl-btn.active { background: #059669; color: #fff; border-color: #34d399; }
+  .chl-step { width: 28px; height: 26px; border-radius: 6px; border: 1px solid rgba(148,163,184,0.35); background: #1e293b; color: #f8fafc; font-weight: 800; cursor: pointer; }
+  .chl-step:hover { background: #059669; border-color: #34d399; }
+  .chl-sl { flex: 1; accent-color: #10b981; cursor: pointer; }
+  .chl-help { display: none; padding: 8px 10px; border-radius: 8px; background: rgba(16,185,129,0.12); border-left: 3px solid #10b981; font-size: 0.82em; line-height: 1.45; color: #cbd5e1; }
+  @media (max-width: 860px) { .chl-grid { grid-template-columns: 1fr; } }
 </style>
-<div id="fur-root" class="fur-wrap"></div>
+<div id="chl-root" class="chl-wrap"></div>
 `,
   onRender(root) {
-    const host = root.querySelector('#fur-root');
+    const host = root.querySelector('#chl-root');
     if (!host) return;
 
     const el = (t, a = {}, c = []) => {
@@ -29,38 +31,38 @@ window.CURRENT_TOPIC = {
     };
 
     let soundOn = true, actx = null;
-    const beep = (f, d = 0.15, v = 0.06) => {
+    const beep = (f, d = 0.14, v = 0.06, type = 'sine') => {
       if (!soundOn) return;
       try {
         if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
         if (actx.state === 'suspended') actx.resume();
         const o = actx.createOscillator(), g = actx.createGain();
-        o.type = 'sine'; o.frequency.value = f;
+        o.type = type; o.frequency.value = f;
         g.gain.setValueAtTime(v, actx.currentTime);
         g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
         o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d);
       } catch (e) {}
     };
 
-    // mode: 'match' (konstruktiv sinxronlash) | 'cancel' (destruktiv so'ndirish: y1 + y2 = 0)
+    // n, m - Kladni membrana modlari; p - faza (gradus); sec - bosqich vaqti
     const LEVELS = [
-      { name: "1-bosqich: Rezonans (Amplituda va Chastota)", mode: 'match', a1: 70, f1: 2.0, p1: 0, a2: 30, f2: 1.0, p2: 0 },
-      { name: "2-bosqich: Faza Siljishi (Δφ = 0)", mode: 'match', a1: 80, f1: 3.0, p1: 120, a2: 80, f2: 3.0, p2: 0 },
-      { name: "3-bosqich: Shovqinni So'ndirish (Δφ = 180°)", mode: 'cancel', a1: 75, f1: 2.5, p1: 0, a2: 40, f2: 2.5, p2: 0 },
-      { name: "4-bosqich: Kvant Akustik Qulf", mode: 'cancel', a1: 85, f1: 3.5, p1: 60, a2: 35, f2: 1.5, p2: 180 },
-      { name: "5-bosqich: Yuqori Garmonika Filtratsiyasi", mode: 'cancel', a1: 65, f1: 4.5, p1: 210, a2: 90, f2: 2.0, p2: 45 }
+      { name: "1-bosqich: Asosiy Kladni Xoch Modasi", tn: 2, tm: 1, tp: 0, sn: 1, sm: 3, sp: 0, sec: 45 },
+      { name: "2-bosqich: Simmetrik Yulduz Rezonansi", tn: 3, tm: 1, tp: 90, sn: 1, sm: 2, sp: 0, sec: 45 },
+      { name: "3-bosqich: Kvant Kristall Panjarasi", tn: 4, tm: 2, tp: 180, sn: 2, sm: 1, sp: 45, sec: 40 },
+      { name: "4-bosqich: Yuqori Garmonik Labirint", tn: 5, tm: 2, tp: 135, sn: 2, sm: 4, sp: 0, sec: 40 },
+      { name: "5-bosqich: Oltin Kesim Akustik Qulfi", tn: 5, tm: 3, tp: 270, sn: 1, sm: 5, sp: 90, sec: 35 }
     ];
 
-    const cnv = el('canvas', { class: 'fur-cnv', width: '840', height: '500' });
+    const cnv = el('canvas', { class: 'chl-cnv', width: '860', height: '520' });
     const ctx = cnv.getContext('2d');
 
-    const sel = el('select', { class: 'fur-btn', style: 'background:#0f172a;text-align:left;flex:2.5;' });
+    const sel = el('select', { class: 'chl-btn', style: 'background:#0f172a;text-align:left;flex:2.5;' });
     LEVELS.forEach((l, i) => sel.appendChild(el('option', { value: String(i), text: l.name })));
-    const btnHelp = el('button', { type: 'button', class: 'fur-btn', text: '❓ Qoidalar' });
+    const btnHelp = el('button', { type: 'button', class: 'chl-btn', text: '❓ Qoidalar' });
 
-    const helpBox = el('div', { class: 'fur-help' }, [
-      el('div', { text: '• Rezonans rejimi: Yashil to‘lqinni qizil signal ustiga 100% mos tushiring.' }),
-      el('div', { text: '• So‘ndirish rejimi: Qarama-qarshi faza (180°) berib, sariq natijaviy to‘lqinni nolga (tekis chiziqqa) tushiring.' })
+    const helpBox = el('div', { class: 'chl-help' }, [
+      el('div', { text: '• Maqsad: O‘ngdagi Kladni plitasida qum zarralarini shunday tebratingki, yashil naqsh qizil ETALON chiziqlar ustiga 96%+ tushsin.' }),
+      el('div', { text: '• Boshqaruv: n-moda, m-moda va Fazani (+/- tugmalar yoki slayder bilan) vaqt tugashidan oldin moslang.' })
     ]);
     btnHelp.onclick = () => {
       const open = helpBox.style.display === 'block';
@@ -68,170 +70,288 @@ window.CURRENT_TOPIC = {
       btnHelp.classList.toggle('active', !open);
     };
 
-    const lblMode = el('div', { style: 'font-weight:700;color:#fbbf24;', text: 'Rejim: Konstruktiv Rezonans' });
-    const lblSync = el('div', { style: 'font-family:monospace;font-size:1.05em;color:#34d399;font-weight:700;', text: 'Aniqlik: 42% (Qulflangan)' });
+    const lblTime = el('div', { style: 'font-weight:700;color:#fbbf24;', text: '⏱ Vaqt: 45s | Ball: 0' });
+    const lblMatch = el('div', { style: 'font-family:monospace;font-size:1.05em;color:#34d399;font-weight:700;', text: 'Rezonans mosligi: 0%' });
 
-    const lblA = el('span', { text: '30 px' });
-    const inpA = el('input', { type: 'range', class: 'fur-sl', min: '10', max: '100', step: '5', value: '30' });
+    function makeStepper(title, min, max, step, val) {
+      const lbl = el('span', { style: 'font-family:monospace;color:#38bdf8;font-weight:700;', text: String(val) });
+      const inp = el('input', { type: 'range', class: 'chl-sl', min: String(min), max: String(max), step: String(step), value: String(val) });
+      const bMinus = el('button', { type: 'button', class: 'chl-step', text: '−' });
+      const bPlus = el('button', { type: 'button', class: 'chl-step', text: '+' });
+      const box = el('div', { style: 'margin-top:6px;' }, [
+        el('div', { style: 'display:flex;justify-content:space-between;margin-bottom:2px;' }, [el('span', { text: title }), lbl]),
+        el('div', { class: 'chl-row' }, [bMinus, inp, bPlus])
+      ]);
+      return { box, inp, lbl, bMinus, bPlus };
+    }
 
-    const lblF = el('span', { text: '1.0 Hz' });
-    const inpF = el('input', { type: 'range', class: 'fur-sl', min: '1.0', max: '5.0', step: '0.5', value: '1.0' });
+    const ctrlN = makeStepper('1-Garmonika (n-moda):', 1, 6, 1, 1);
+    const ctrlM = makeStepper('2-Garmonika (m-moda):', 1, 6, 1, 3);
+    const ctrlP = makeStepper('Faza siljishi (φ°):', 0, 315, 45, 0);
 
-    const lblP = el('span', { text: '0°' });
-    const inpP = el('input', { type: 'range', class: 'fur-sl', min: '0', max: '345', step: '15', value: '0' });
+    const btnReset = el('button', { type: 'button', class: 'chl-btn', text: '↺ Qayta' });
+    const btnSound = el('button', { type: 'button', class: 'chl-btn active', text: '🔊 Ovoz' });
 
-    const btnSound = el('button', { type: 'button', class: 'fur-btn active', text: '🔊 Ovoz' });
-    const btnNext = el('button', { type: 'button', class: 'fur-btn', text: 'Keyingi bosqich ➔' });
-
-    const side = el('div', { class: 'fur-side' }, [
-      el('div', { class: 'fur-box' }, [el('div', { class: 'fur-row' }, [sel, btnHelp]), el('div', { style: 'margin-top:6px;' }, [lblMode]), lblSync]),
+    const side = el('div', { class: 'chl-side' }, [
+      el('div', { class: 'chl-box' }, [el('div', { class: 'chl-row' }, [sel, btnHelp]), el('div', { style: 'margin-top:6px;' }, [lblTime]), lblMatch]),
       helpBox,
-      el('div', { class: 'fur-box' }, [
-        el('div', { style: 'display:flex;justify-content:space-between;' }, [el('span', { text: 'Amplituda (A):' }), lblA]), inpA,
-        el('div', { style: 'display:flex;justify-content:space-between;margin-top:6px;' }, [el('span', { text: 'Chastota (ν):' }), lblF]), inpF,
-        el('div', { style: 'display:flex;justify-content:space-between;margin-top:6px;' }, [el('span', { text: 'Faza siljishi (φ):' }), lblP]), inpP
-      ]),
-      el('div', { class: 'fur-row' }, [btnSound, btnNext])
+      el('div', { class: 'chl-box' }, [ctrlN.box, ctrlM.box, ctrlP.box]),
+      el('div', { class: 'chl-row' }, [btnReset, btnSound])
     ]);
 
-    host.appendChild(el('div', { class: 'fur-grid' }, [el('div', { class: 'fur-stage' }, [cnv]), side]));
-    const st = { idx: 0, t: 0, a2: 30, f2: 1.0, p2: 0, unlocked: false, holdTimer: 0 };
+    host.appendChild(el('div', { class: 'chl-grid' }, [el('div', { class: 'chl-stage' }, [cnv]), side]));
+    // Kladni plitasi ustidagi 850 ta akustik qum zarrasi (u, v ∈ [-1, 1])
+    const SAND_COUNT = 850;
+    const sand = Array.from({ length: SAND_COUNT }, () => ({
+      u: Math.random() * 2 - 1,
+      v: Math.random() * 2 - 1
+    }));
+
+    const st = {
+      idx: 0,
+      n: 1,
+      m: 3,
+      p: 0,
+      timeLeft: 45,
+      score: 0,
+      won: false,
+      lost: false,
+      holdSec: 0,
+      phaseAnim: 0
+    };
+
+    // Haqiqiy Kladni membrana to'lqin tenglamasi: Z(u, v) = 0 tugun chiziqlari
+    function chladniZ(u, v, n, m, deg) {
+      const phi = (deg * Math.PI) / 180;
+      const a = Math.cos(n * Math.PI * u) * Math.cos(m * Math.PI * v);
+      const b = Math.cos(m * Math.PI * u) * Math.cos(n * Math.PI * v);
+      return a * Math.cos(phi * 0.5) - b * Math.sin(phi * 0.5 + Math.PI / 4);
+    }
+
+    function calcMatchPercent() {
+      const lv = LEVELS[st.idx];
+      // Modalar simmetrik (n, m) yoki (m, n) bo'lishi ham mumkinligini hisobga olish
+      const directMatch = (st.n === lv.tn && st.m === lv.tm);
+      const swapMatch = (st.n === lv.tm && st.m === lv.tn);
+      if (directMatch && st.p === lv.tp) return 100;
+
+      let err = 0;
+      for (let i = -8; i <= 8; i += 2) {
+        for (let j = -8; j <= 8; j += 2) {
+          const u = i / 8, v = j / 8;
+          const z1 = Math.abs(chladniZ(u, v, lv.tn, lv.tm, lv.tp));
+          const z2 = Math.abs(chladniZ(u, v, st.n, st.m, st.p));
+          err += Math.abs(z1 - z2);
+        }
+      }
+      const raw = Math.max(0, Math.min(95, Math.round(100 - err * 1.45)));
+      return (directMatch || swapMatch) ? Math.max(raw, 72) : raw;
+    }
+
+    function updateSand(dt) {
+      const step = 0.015;
+      for (const s of sand) {
+        const z = chladniZ(s.u, s.v, st.n, st.m, st.p);
+        const amp = Math.abs(z);
+        if (amp > 0.04) {
+          // Zarracha tebranish tuguni (Z = 0) tomon gradient bo'ylab siljiydi
+          const gx = (Math.abs(chladniZ(s.u + step, s.v, st.n, st.m, st.p)) - amp) / step;
+          const gy = (Math.abs(chladniZ(s.u, s.v + step, st.n, st.m, st.p)) - amp) / step;
+          const mag = Math.hypot(gx, gy) || 1;
+          s.u -= (gx / mag) * amp * 1.65 * dt + (Math.random() - 0.5) * 0.08 * amp;
+          s.v -= (gy / mag) * amp * 1.65 * dt + (Math.random() - 0.5) * 0.08 * amp;
+        } else {
+          // Tugun chizig'ida mikro-tebranish
+          s.u += (Math.random() - 0.5) * 0.006;
+          s.v += (Math.random() - 0.5) * 0.006;
+        }
+        if (s.u < -0.98 || s.u > 0.98 || s.v < -0.98 || s.v > 0.98) {
+          s.u = Math.random() * 1.9 - 0.95;
+          s.v = Math.random() * 1.9 - 0.95;
+        }
+      }
+    }
+
+    function draw() {
+      const w = cnv.width, h = cnv.height, lv = LEVELS[st.idx];
+      ctx.fillStyle = '#04070f';
+      ctx.fillRect(0, 0, w, h);
+
+      // 1. CHAP YUQORI: Jonli Turgun To'lqin Interferensiyasi
+      const wx = 24, wy = 24, ww = 330, wh = 215;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(wx, wy, ww, wh); ctx.strokeRect(wx, wy, ww, wh);
+
+      ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('TURGUN TO‘LQIN INTERFERENSIYASI', wx + 12, wy + 20);
+
+      const midWaveY = wy + wh * 0.56;
+      ctx.strokeStyle = 'rgba(148,163,184,0.25)';
+      ctx.beginPath(); ctx.moveTo(wx + 12, midWaveY); ctx.lineTo(wx + ww - 12, midWaveY); ctx.stroke();
+
+      // Etalon to'lqin (Qizil)
+      ctx.strokeStyle = 'rgba(244, 63, 94, 0.75)'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const u = i / 100;
+        const px = wx + 14 + u * (ww - 28);
+        const yVal = Math.sin(lv.tn * Math.PI * u) * Math.cos(lv.tm * Math.PI * u + (lv.tp * Math.PI) / 180) * Math.cos(st.phaseAnim * 4);
+        const py = midWaveY - yVal * 68;
+        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // O'yinchi to'lqini (Yashil-ko'k)
+      ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const u = i / 100;
+        const px = wx + 14 + u * (ww - 28);
+        const yVal = Math.sin(st.n * Math.PI * u) * Math.cos(st.m * Math.PI * u + (st.p * Math.PI) / 180) * Math.cos(st.phaseAnim * 4);
+        const py = midWaveY - yVal * 68;
+        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // 2. CHAP PASTKI: Furye Garmonikalar Spektri (FFT Ustunlari)
+      const fx = 24, fy = 256, fw = 330, fh = 240;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.25)';
+      ctx.fillRect(fx, fy, fw, fh); ctx.strokeRect(fx, fy, fw, fh);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('FURYE SPEKTR ANALIZATORI (HARMONIKALAR)', fx + 12, fy + 20);
+
+      for (let k = 1; k <= 6; k++) {
+        const bx = fx + 24 + (k - 1) * 48;
+        const baseLine = fy + fh - 28;
+        const targetAmp = (k === lv.tn || k === lv.tm) ? (k === lv.tn && k === lv.tm ? 145 : 115) : 18;
+        const userAmp = (k === st.n || k === st.m) ? (k === st.n && k === st.m ? 145 : 115) : 18 + Math.sin(st.phaseAnim * 6 + k) * 5;
+
+        // Etalon ustuni (Qizil kontur)
+        ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2;
+        ctx.strokeRect(bx, baseLine - targetAmp, 28, targetAmp);
+
+        // O'yinchi ustuni (Yashil to'ldirilgan)
+        ctx.fillStyle = (k === lv.tn || k === lv.tm) && (k === st.n || k === st.m) ? 'rgba(16,185,129,0.75)' : 'rgba(56,189,248,0.6)';
+        ctx.fillRect(bx + 3, baseLine - userAmp, 22, userAmp);
+
+        ctx.fillStyle = '#cbd5e1'; ctx.textAlign = 'center';
+        ctx.fillText(`${k}f₀`, bx + 14, baseLine + 15);
+      }
+
+      // 3. O'NG KATTA MAYDON: 2D AKUSTIK KLADNI PLITASI (CYMATICS)
+      const px0 = 376, py0 = 24, pSize = 460;
+      ctx.fillStyle = '#070c18';
+      ctx.strokeStyle = st.won ? '#10b981' : '#38bdf8';
+      ctx.lineWidth = 2.5;
+      ctx.fillRect(px0, py0, pSize, pSize);
+      ctx.strokeRect(px0, py0, pSize, pSize);
+
+      // Etalon Kladni tugun chiziqlari (Qizil nurlanish)
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.36)';
+      const stepG = 0.032;
+      for (let u = -0.96; u <= 0.96; u += stepG) {
+        for (let v = -0.96; v <= 0.96; v += stepG) {
+          if (Math.abs(chladniZ(u, v, lv.tn, lv.tm, lv.tp)) < 0.055) {
+            const sx = px0 + (u + 1) * 0.5 * pSize;
+            const sy = py0 + (v + 1) * 0.5 * pSize;
+            ctx.fillRect(sx - 2, sy - 2, 4, 4);
+          }
+        }
+      }
+
+      // Jonli qum zarralari (Oltin-yashil)
+      ctx.fillStyle = st.won ? '#4ade80' : '#fde047';
+      for (const s of sand) {
+        const sx = px0 + (s.u + 1) * 0.5 * pSize;
+        const sy = py0 + (s.v + 1) * 0.5 * pSize;
+        ctx.fillRect(sx - 1.5, sy - 1.5, 3, 3);
+      }
+
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('AKUSTIK KLADNI MEMBRANASI (Qizil: Etalon | Oltin: Qum zarralari)', px0 + 12, py0 + 20);
+
+      // G'alaba yoki Vaqt tugashi banneri
+      if (st.won || st.lost) {
+        ctx.fillStyle = 'rgba(4, 7, 15, 0.84)';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = st.won ? '#10b981' : '#ef4444';
+        ctx.font = 'bold 26px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(
+          st.won
+            ? `🔓 AKUSTIK QULF OCHILDI! (+${Math.ceil(st.timeLeft * 10)} ball) — Keyingi bosqich uchun bosing`
+            : '⏱ VAQT TUGADI! REZONANS UZILDI — Qayta urinish uchun bosing',
+          w / 2,
+          h / 2
+        );
+      }
+    }
+    function syncControls() {
+      ctrlN.inp.value = String(st.n);
+      ctrlN.lbl.textContent = `${st.n}f₀`;
+      ctrlM.inp.value = String(st.m);
+      ctrlM.lbl.textContent = `${st.m}f₀`;
+      ctrlP.inp.value = String(st.p);
+      ctrlP.lbl.textContent = `${st.p}°`;
+    }
+
+    function scatterSand() {
+      for (const s of sand) {
+        s.u += (Math.random() - 0.5) * 0.45;
+        s.v += (Math.random() - 0.5) * 0.45;
+        s.u = Math.max(-0.95, Math.min(0.95, s.u));
+        s.v = Math.max(-0.95, Math.min(0.95, s.v));
+      }
+    }
 
     function loadLevel(i) {
       st.idx = (i + LEVELS.length) % LEVELS.length;
       sel.value = String(st.idx);
       const lv = LEVELS[st.idx];
-      st.a2 = lv.a2; st.f2 = lv.f2; st.p2 = lv.p2;
-      st.unlocked = false; st.holdTimer = 0;
-
-      inpA.value = String(st.a2); lblA.textContent = `${st.a2} px`;
-      inpF.value = String(st.f2); lblF.textContent = `${st.f2.toFixed(1)} Hz`;
-      inpP.value = String(st.p2); lblP.textContent = `${st.p2}°`;
-
-      lblMode.textContent = lv.mode === 'match'
-        ? 'Rejim: Konstruktiv Rezonans (Moslash)'
-        : "Rejim: Destruktiv So'ndirish (y₁ + y₂ = 0)";
-      btnNext.classList.remove('active');
+      st.n = lv.sn;
+      st.m = lv.sm;
+      st.p = lv.sp;
+      st.timeLeft = lv.sec;
+      st.won = false;
+      st.lost = false;
+      st.holdSec = 0;
+      for (const s of sand) {
+        s.u = Math.random() * 1.9 - 0.95;
+        s.v = Math.random() * 1.9 - 0.95;
+      }
+      syncControls();
     }
 
-    function calcAccuracy() {
-      const lv = LEVELS[st.idx];
-      const rad1 = (lv.p1 * Math.PI) / 180;
-      const rad2 = (st.p2 * Math.PI) / 180;
-      let errSum = 0, maxErr = 0;
-      const N = 120;
-
-      for (let k = 0; k <= N; k++) {
-        const u = (k / N) * Math.PI * 4;
-        const y1 = lv.a1 * Math.sin(lv.f1 * u + rad1);
-        const y2 = st.a2 * Math.sin(st.f2 * u + rad2);
-        const diff = lv.mode === 'match' ? Math.abs(y1 - y2) : Math.abs(y1 + y2);
-        errSum += diff;
-        maxErr += Math.abs(y1) + 40;
-      }
-      const acc = Math.max(0, Math.min(100, Math.round((1 - errSum / maxErr) * 100)));
-      return acc;
+    function bindStepper(ctrl, key, min, max, step) {
+      const apply = val => {
+        if (st.won || st.lost) return;
+        const clamped = Math.max(min, Math.min(max, val));
+        if (st[key] !== clamped) {
+          st[key] = clamped;
+          syncControls();
+          scatterSand();
+          beep(180 + st.n * 55 + st.m * 45, 0.11, 0.05, 'triangle');
+        }
+      };
+      ctrl.inp.oninput = () => apply(Number(ctrl.inp.value));
+      ctrl.bMinus.onclick = () => apply(st[key] - step);
+      ctrl.bPlus.onclick = () => apply(st[key] + step);
     }
 
-    function draw() {
-      const w = cnv.width, h = cnv.height, cy = h / 2, lv = LEVELS[st.idx];
-      ctx.fillStyle = '#040911';
-      ctx.fillRect(0, 0, w, h);
+    bindStepper(ctrlN, 'n', 1, 6, 1);
+    bindStepper(ctrlM, 'm', 1, 6, 1);
+    bindStepper(ctrlP, 'p', 0, 315, 45);
 
-      // Ossillograf koordinata to'ri
-      ctx.strokeStyle = 'rgba(16, 185, 129, 0.12)';
-      ctx.lineWidth = 1;
-      for (let x = 0; x < w; x += 42) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-      for (let y = 0; y < h; y += 42) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-
-      // Markaziy o'q
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
-
-      const rad1 = (lv.p1 * Math.PI) / 180;
-      const rad2 = (st.p2 * Math.PI) / 180;
-      const omega = st.t * 3.2;
-
-      // 1-to'lqin: Kiruvchi noma'lum signal (Qizil)
-      ctx.strokeStyle = '#f43f5e';
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      for (let x = 30; x <= w - 30; x += 3) {
-        const u = ((x - 30) / (w - 60)) * Math.PI * 4;
-        const y = cy - lv.a1 * Math.sin(lv.f1 * u - omega + rad1);
-        x === 30 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-
-      // 2-to'lqin: O'yinchi generatori (Yashil)
-      ctx.strokeStyle = '#10b981';
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      for (let x = 30; x <= w - 30; x += 3) {
-        const u = ((x - 30) / (w - 60)) * Math.PI * 4;
-        const y = cy - st.a2 * Math.sin(st.f2 * u - omega + rad2);
-        x === 30 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-
-      // 3-to'lqin: Superpozitsiya / Interferensiya natijasi y₁ + y₂ (Sariq punktir)
-      ctx.save();
-      ctx.strokeStyle = '#fbbf24';
-      ctx.lineWidth = 2.2;
-      ctx.setLineDash([6, 4]);
-      ctx.beginPath();
-      for (let x = 30; x <= w - 30; x += 3) {
-        const u = ((x - 30) / (w - 60)) * Math.PI * 4;
-        const y1 = lv.a1 * Math.sin(lv.f1 * u - omega + rad1);
-        const y2 = st.a2 * Math.sin(st.f2 * u - omega + rad2);
-        const y = cy - (y1 + y2) * 0.65;
-        x === 30 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-      ctx.restore();
-
-      // Yuqori chap burchakda legenda
-      ctx.font = 'bold 12px sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#f43f5e'; ctx.fillText('— Kiruvchi signal (y₁)', 28, 28);
-      ctx.fillStyle = '#10b981'; ctx.fillText('— Generator to‘lqini (y₂)', 195, 28);
-      ctx.fillStyle = '#fbbf24'; ctx.fillText('--- Interferensiya (y₁ + y₂)', 375, 28);
-
-      // Qulf indikatori (o'ng yuqorida)
-      const acc = calcAccuracy();
-      const lockColor = st.unlocked ? '#10b981' : (acc >= 96 ? '#fbbf24' : '#94a3b8');
-      ctx.strokeStyle = lockColor;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(w - 55, 48, 22, -Math.PI / 2, -Math.PI / 2 + (acc / 100) * Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = lockColor;
-      ctx.font = 'bold 12px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(st.unlocked ? 'OCHIQ' : `${acc}%`, w - 55, 52);
-
-      if (st.unlocked) {
-        ctx.fillStyle = 'rgba(4, 9, 17, 0.72)';
-        ctx.fillRect(0, h - 75, w, 75);
-        ctx.fillStyle = '#10b981';
-        ctx.font = 'bold 21px sans-serif';
-        ctx.fillText('🔓 KVANT QULF OCHILDI! ("Keyingi bosqich" tugmasini bosing)', w / 2, h - 32);
-      }
-    }
-
-    function onSliderChange() {
-      st.a2 = Number(inpA.value); lblA.textContent = `${st.a2} px`;
-      st.f2 = Number(inpF.value); lblF.textContent = `${st.f2.toFixed(1)} Hz`;
-      st.p2 = Number(inpP.value); lblP.textContent = `${st.p2}°`;
-      beep(200 + st.f2 * 90, 0.07, 0.04);
-    }
-
-    inpA.oninput = onSliderChange;
-    inpF.oninput = onSliderChange;
-    inpP.oninput = onSliderChange;
+    cnv.onclick = () => {
+      if (st.won) loadLevel(st.idx + 1);
+      else if (st.lost) loadLevel(st.idx);
+    };
     sel.onchange = () => loadLevel(Number(sel.value));
-    btnNext.onclick = () => loadLevel(st.idx + 1);
+    btnReset.onclick = () => loadLevel(st.idx);
     btnSound.onclick = () => {
       soundOn = !soundOn;
       btnSound.textContent = soundOn ? '🔊 Ovoz' : '🔇 Ovoz';
@@ -243,25 +363,37 @@ window.CURRENT_TOPIC = {
       if (!document.body.contains(cnv)) return;
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
-      st.t += dt;
+      st.phaseAnim += dt;
 
-      const acc = calcAccuracy();
-      if (!st.unlocked) {
-        if (acc >= 97) {
-          st.holdTimer += dt;
-          lblSync.textContent = `Aniqlik: ${acc}% (Qulflanmoqda...)`;
-          if (st.holdTimer >= 0.7) {
-            st.unlocked = true;
-            btnNext.classList.add('active');
+      updateSand(dt);
+
+      if (!st.won && !st.lost) {
+        st.timeLeft -= dt;
+        if (st.timeLeft <= 0) {
+          st.timeLeft = 0;
+          st.lost = true;
+          beep(110, 0.45, 0.13, 'sawtooth');
+        }
+
+        const match = calcMatchPercent();
+        lblTime.textContent = `⏱ Vaqt: ${Math.ceil(st.timeLeft)}s | Ball: ${st.score}`;
+
+        if (match >= 96) {
+          st.holdSec += dt;
+          lblMatch.textContent = `Rezonans mosligi: ${match}% (Qulflanmoqda...)`;
+          if (st.holdSec >= 0.65) {
+            st.won = true;
+            st.score += Math.ceil(st.timeLeft * 10);
+            lblTime.textContent = `⏱ Vaqt: ${Math.ceil(st.timeLeft)}s | Ball: ${st.score}`;
+            lblMatch.textContent = `Rezonans mosligi: 100% — OCHILDI!`;
             beep(523.25, 0.25, 0.09);
-            setTimeout(() => beep(659.25, 0.35, 0.09), 120);
+            setTimeout(() => beep(659.25, 0.25, 0.09), 110);
+            setTimeout(() => beep(783.99, 0.38, 0.09), 220);
           }
         } else {
-          st.holdTimer = 0;
-          lblSync.textContent = `Aniqlik: ${acc}% (Qulflangan)`;
+          st.holdSec = 0;
+          lblMatch.textContent = `Rezonans mosligi: ${match}%`;
         }
-      } else {
-        lblSync.textContent = `Aniqlik: ${acc}% — QULF OCHIQ!`;
       }
 
       draw();
