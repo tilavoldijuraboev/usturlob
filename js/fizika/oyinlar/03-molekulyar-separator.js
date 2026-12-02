@@ -408,14 +408,19 @@ window.CURRENT_TOPIC = {
     btnGate.addEventListener('mousedown', () => setGate(true));
     btnGate.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); setGate(true); }, { passive: false });
 
-    btnHelp.onclick = () => { modalHelp.style.display = 'flex'; };
-    btnCloseHelp.onclick = () => { modalHelp.style.display = 'none'; };
-    btnReset.onclick = () => loadLevel(st.lvlIdx);
-    btnSound.onclick = () => {
-      soundOn = !soundOn;
-      btnSound.textContent = soundOn ? '🔊 Ovoz' : '🔇 Ovoz';
-      btnSound.classList.toggle('active', soundOn);
+       const openHelp = () => { modalHelp.style.display = 'flex'; };
+    const closeHelp = (e) => {
+      if (e && e.cancelable) e.preventDefault();
+      modalHelp.style.display = 'none';
     };
+
+    btnHelp.addEventListener('click', openHelp);
+    btnCloseHelp.addEventListener('click', closeHelp);
+    btnCloseHelp.addEventListener('touchend', closeHelp);
+    modalHelp.addEventListener('click', e => {
+      if (e.target === modalHelp) closeHelp();
+    });
+
     levelSel.onchange = () => loadLevel(Number(levelSel.value));
 
     const onKeyDown = e => {
