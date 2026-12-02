@@ -4,5 +4,11 @@ const FIZ_OYINLAR = [
     title: "1. Orbital Slingshot (Gravitatsion Manyovr)",
     icon: "🛸",
     file: "js/fizika/oyinlar/01-orbital-slingshot.js"
+  },
+  {
+    id: "oyin_02_lorents",
+    title: "2. Lorents Koridori (Relativistik Parvoz)",
+    icon: "⚡",
+    file: "js/fizika/oyinlar/02-lorents-koridori.js"
   }
 ];
