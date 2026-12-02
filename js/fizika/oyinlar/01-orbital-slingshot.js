@@ -188,7 +188,7 @@ window.CURRENT_TOPIC = {
       Object.entries(bodyBtns).forEach(([k, btn]) => btn.classList.toggle('active', k === st.selectedType));
     }
 
-       function applyBodyType(typeKey) {
+    function applyBodyType(typeKey) {
       st.selectedType = typeKey;
       syncBodyButtons();
       if (st.bodies.length > 0) {
@@ -205,7 +205,6 @@ window.CURRENT_TOPIC = {
         target.blackHole = Boolean(spec.blackHole);
       }
     }
-
 
     function loadLevel(idx) {
       st.lvlIdx = (idx + LEVELS.length) % LEVELS.length;
@@ -255,13 +254,11 @@ window.CURRENT_TOPIC = {
       playTone(185, 'sawtooth', 0.28, 0.12, 540);
     }
 
-    // Haqiqiy kosmik kema chizish (Shuttl / Raketa)
     function drawSpaceship(x, y, angle, thrusting) {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(angle);
 
-      // Reaktiv dvigatel plazma olovi
       if (thrusting) {
         const flameLen = 18 + Math.random() * 10;
         const fg = ctx.createLinearGradient(-12, 0, -12 - flameLen, 0);
@@ -270,16 +267,13 @@ window.CURRENT_TOPIC = {
         ctx.beginPath(); ctx.moveTo(-11, -5); ctx.lineTo(-12 - flameLen, 0); ctx.lineTo(-11, 5); ctx.closePath(); ctx.fill();
       }
 
-      // Orqa qanotlar (stabilizatorlar)
       ctx.fillStyle = '#dc2626';
       ctx.beginPath(); ctx.moveTo(-4, -5); ctx.lineTo(-14, -14); ctx.lineTo(-11, -4); ctx.closePath(); ctx.fill();
       ctx.beginPath(); ctx.moveTo(-4, 5); ctx.lineTo(-14, 14); ctx.lineTo(-11, 4); ctx.closePath(); ctx.fill();
 
-      // Dvigatel soplosi
       ctx.fillStyle = '#475569';
       ctx.fillRect(-14, -5, 4, 10);
 
-      // Asosiy metall korpus
       const bodyGrad = ctx.createLinearGradient(0, -8, 0, 8);
       bodyGrad.addColorStop(0, '#f8fafc'); bodyGrad.addColorStop(0.5, '#cbd5e1'); bodyGrad.addColorStop(1, '#64748b');
       ctx.fillStyle = bodyGrad;
@@ -291,21 +285,17 @@ window.CURRENT_TOPIC = {
       ctx.closePath();
       ctx.fill();
 
-      // Burun konusi
       ctx.fillStyle = '#ef4444';
       ctx.beginPath(); ctx.moveTo(19, 0); ctx.lineTo(12, -3.5); ctx.lineTo(12, 3.5); ctx.closePath(); ctx.fill();
 
-      // Oynali kabina (Illuminator)
       ctx.fillStyle = '#0284c7'; ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.ellipse(3, 0, 5, 3, 0, 0, 6.283); ctx.fill(); ctx.stroke();
 
       ctx.restore();
     }
 
-    // Sayyora / Yulduz / Qora tuynuk chizish
     function drawCelestialBody(b) {
       ctx.save();
-      // Tortishish maydoni halqalari
       ctx.strokeStyle = 'rgba(148,163,184,0.12)'; ctx.lineWidth = 1;
       [1.7, 2.4].forEach(m => { ctx.beginPath(); ctx.arc(b.curX, b.curY, b.r * m, 0, 6.283); ctx.stroke(); });
 
@@ -329,7 +319,7 @@ window.CURRENT_TOPIC = {
     }
     function getPointerPos(e) {
       const rect = canvas.getBoundingClientRect();
-      const t = e.touches ? e.touches : e;
+      const t = (e.touches && e.touches.length > 0) ? e.touches[0] : e;
       return {
         x: ((t.clientX - rect.left) / rect.width) * canvas.width,
         y: ((t.clientY - rect.top) / rect.height) * canvas.height
@@ -339,8 +329,9 @@ window.CURRENT_TOPIC = {
     function onStartDrag(e) {
       if (st.won || st.crashed) { loadLevel(st.won ? st.lvlIdx + 1 : st.lvlIdx); return; }
       if (st.launched) return;
+      if (e.cancelable) e.preventDefault();
       const p = getPointerPos(e);
-      if (Math.hypot(p.x - st.ship.x, p.y - st.ship.y) < 55) {
+      if (Math.hypot(p.x - st.ship.x, p.y - st.ship.y) < 75) {
         st.dragging = true;
         st.dragPos = p;
       }
@@ -518,7 +509,7 @@ window.CURRENT_TOPIC = {
       }
 
       for (let i = 1; i < st.trail.length; i++) {
-        const p0 = st.trail[i - 1], p1 = st.trail;
+        const p0 = st.trail[i - 1], p1 = st.trail[i];
         ctx.strokeStyle = p1.v > 290 ? 'rgba(249,115,22,0.8)' : 'rgba(56,189,248,0.65)';
         ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
