@@ -10,5 +10,11 @@ const FIZ_OYINLAR = [
     title: "2. Lorents Koridori (Relativistik Parvoz)",
     icon: "⚡",
     file: "js/fizika/oyinlar/02-lorents-koridori.js"
+  },
+  {
+    id: "oyin_03_separator",
+    title: "3. Molekulyar Separator (Termodinamika)",
+    icon: "⚛️",
+    file: "js/fizika/oyinlar/03-molekulyar-separator.js"
   }
 ];
