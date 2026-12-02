@@ -29,6 +29,12 @@ const FIZ_OYINLAR = [
     icon: "🧲",
     file: "js/fizika/oyinlar/05-tokamak-plazma.js"
   }
+,  {
+    id: "oyin_06_fotonika",
+    title: "6. Fotonika Laboratoriyasi (Optik Raytracing)",
+    icon: "🔦",
+    file: "js/fizika/oyinlar/06-fotonika-lab.js"
+  }
 
 
 ];
