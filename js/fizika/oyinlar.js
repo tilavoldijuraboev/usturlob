@@ -17,4 +17,11 @@ const FIZ_OYINLAR = [
     icon: "⚛️",
     file: "js/fizika/oyinlar/03-molekulyar-separator.js"
   }
+   , {
+    id: "oyin_04_furye",
+    title: "4. Furye Qulfi (To'lqin Interferensiyasi)",
+    icon: "〰️",
+    file: "js/fizika/oyinlar/04-furye-qulfi.js"
+  }
+
 ];
