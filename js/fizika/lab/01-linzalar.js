@@ -1,30 +1,54 @@
 window.CURRENT_TOPIC = {
-  headerTitle: "1-ish • Yig'uvchi va sochuvchi linzalar",
+  headerTitle: "1-ish • Linzalar va Ko'zgular (Geometrik Optika)",
   content: String.raw`
     <style>
-      .elab-wrap { display: grid; grid-template-columns: 1fr 290px; gap: 14px; align-items: start; max-width: 1120px; margin: 0 auto; user-select: none; }
-      @media (max-width: 840px) { .elab-wrap { grid-template-columns: 1fr; } }
-      .elab-stage { background: #090d16; border: 1px solid rgba(56,189,248,0.28); border-radius: 12px; padding: 10px; box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
-      .elab-cnv { width: 100%; height: auto; display: block; border-radius: 8px; cursor: grab; touch-action: none; }
-      .elab-cnv:active { cursor: grabbing; }
-      .elab-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
-      @media (max-width: 600px) { .elab-metrics { grid-template-columns: 1fr 1fr; } }
-      .elab-m { background: rgba(30,41,59,0.75); border: 1px solid rgba(148,163,184,0.2); border-radius: 8px; padding: 7px 10px; font-size: 0.82rem; color: #cbd5e1; }
-      .elab-m b { display: block; color: #38bdf8; font-size: 0.96rem; margin-top: 2px; }
-      .elab-side { background: rgba(128,128,128,0.06); border: 1px solid var(--border, rgba(148,163,184,0.25)); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; font-size: 0.86rem; }
-      .elab-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-      .elab-btn { background: rgba(128,128,128,0.14); color: inherit; border: 1px solid var(--border, rgba(148,163,184,0.3)); padding: 7px 8px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.84rem; transition: 0.15s; }
-      .elab-btn.active, .elab-btn-p { background: #0284c7; color: #fff; border-color: #0284c7; }
-      .elab-ctrl { display: flex; flex-direction: column; gap: 4px; }
-      .elab-ctrl-top { display: flex; justify-content: space-between; font-weight: 600; }
-      .elab-tbl-wrap { max-height: 145px; overflow-y: auto; border: 1px solid var(--border, rgba(148,163,184,0.25)); border-radius: 8px; }
-      .elab-tbl { width: 100%; border-collapse: collapse; font-size: 0.8rem; text-align: center; }
-      .elab-tbl th, .elab-tbl td { padding: 5px 4px; border-bottom: 1px solid rgba(148,163,184,0.18); }
+      .phet-wrap { position: relative; max-width: 1120px; margin: 0 auto; user-select: none; font-family: system-ui, -apple-system, sans-serif; }
+      .phet-stage { position: relative; background: #090d16; border: 1px solid rgba(56,189,248,0.3); border-radius: 14px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
+      .phet-cnv { width: 100%; height: auto; display: block; cursor: grab; touch-action: none; }
+      .phet-cnv:active { cursor: grabbing; }
+      
+      .phet-top-bar { position: absolute; top: 12px; left: 12px; display: flex; flex-wrap: wrap; gap: 6px; z-index: 10; max-width: calc(100% - 140px); }
+      .phet-pill { background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(8px); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.25); padding: 6px 11px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: 0.15s; }
+      .phet-pill:hover { border-color: #38bdf8; color: #fff; }
+      .phet-pill.active { background: #0284c7; color: #fff; border-color: #38bdf8; box-shadow: 0 0 12px rgba(2,132,199,0.5); }
+
+      .phet-drawer-toggle { position: absolute; top: 12px; right: 12px; z-index: 20; background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(8px); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+      .phet-drawer { position: absolute; top: 50px; right: 12px; width: 255px; background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(12px); border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 12px; padding: 12px; z-index: 15; color: #e2e8f0; font-size: 0.8rem; display: flex; flex-direction: column; gap: 9px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); transition: opacity 0.2s, transform 0.2s; }
+      .phet-drawer.collapsed { opacity: 0; pointer-events: none; transform: translateY(-10px); }
+      
+      .phet-row { display: flex; flex-direction: column; gap: 3px; }
+      .phet-row-head { display: flex; justify-content: space-between; font-weight: 600; color: #94a3b8; }
+      .phet-row-head span:last-child { color: #38bdf8; }
+      .phet-drawer input[type="range"] { width: 100%; accent-color: #38bdf8; height: 4px; cursor: pointer; }
+      
+      .phet-obj-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+      .phet-obj-btn { background: rgba(30,41,59,0.8); border: 1px solid rgba(148,163,184,0.2); border-radius: 6px; padding: 5px 2px; font-size: 1rem; cursor: pointer; text-align: center; transition: 0.15s; }
+      .phet-obj-btn.active { background: rgba(2,132,199,0.35); border-color: #38bdf8; }
+
+      .phet-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding-top: 4px; border-top: 1px solid rgba(148,163,184,0.15); }
+      .phet-chk { display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 0.76rem; color: #cbd5e1; }
+      
+      .phet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+      .phet-act-btn { background: rgba(30,41,59,0.9); color: #e2e8f0; border: 1px solid rgba(148,163,184,0.25); padding: 6px; border-radius: 7px; font-size: 0.76rem; font-weight: 600; cursor: pointer; }
+      .phet-act-btn.primary { background: #0284c7; border-color: #0284c7; color: #fff; }
+
+      .phet-bottom { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; margin-top: 10px; }
+      @media (max-width: 768px) { .phet-bottom { grid-template-columns: 1fr; } .phet-drawer { width: 230px; } }
+      
+      .phet-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      @media (max-width: 520px) { .phet-metrics { grid-template-columns: 1fr 1fr; } }
+      .phet-m { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148,163,184,0.2); border-radius: 10px; padding: 8px 10px; font-size: 0.76rem; color: #94a3b8; }
+      .phet-m b { display: block; color: #38bdf8; font-size: 0.92rem; margin-top: 2px; }
+      
+      .phet-tbl-box { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148,163,184,0.2); border-radius: 10px; max-height: 92px; overflow-y: auto; }
+      .phet-tbl { width: 100%; border-collapse: collapse; font-size: 0.75rem; text-align: center; color: #cbd5e1; }
+      .phet-tbl th { background: rgba(30,41,59,0.9); position: sticky; top: 0; padding: 4px; color: #94a3b8; }
+      .phet-tbl td { padding: 4px; border-top: 1px solid rgba(148,163,184,0.12); }
     </style>
-    <div id="elab-lens-root" class="elab-wrap"></div>
+    <div id="phet-optika-root" class="phet-wrap"></div>
   `,
   onRender(root) {
-    const host = root.querySelector('#elab-lens-root');
+    const host = root.querySelector('#phet-optika-root');
     if (!host) return;
 
     function el(tag, attrs = {}, children = []) {
@@ -39,345 +63,514 @@ window.CURRENT_TOPIC = {
       return n;
     }
 
-    const canvas = el('canvas', { class: 'elab-cnv', width: '820', height: '410' });
-    const ctx = canvas.getContext('2d');
-
-    const mF = el('b', { text: '30.0 sm' });
-    const mDptr = el('b', { text: '+6.67 dptr' });
-    const mGamma = el('b', { text: '1.00×' });
-    const mType = el('b', { text: "Haqiqiy, to'nkarilgan" });
-
-    const stageCol = el('div', { class: 'elab-stage' }, [
-      canvas,
-      el('div', { class: 'elab-metrics' }, [
-        el('div', { class: 'elab-m' }, ['Tasvir masofasi (f)', mF]),
-        el('div', { class: 'elab-m' }, ['Optik kuch (D)', mDptr]),
-        el('div', { class: 'elab-m' }, ['Kattalashtirish (Γ)', mGamma]),
-        el('div', { class: 'elab-m' }, ['Tasvir tavsifi', mType])
-      ])
-    ]);
-
-    const btnConv = el('button', { type: 'button', class: 'elab-btn active', text: "Yig'uvchi (+F)" });
-    const btnConc = el('button', { type: 'button', class: 'elab-btn', text: 'Sochuvchi (-F)' });
-
-    const lblD = el('span', { text: '30 sm' });
-    const inpD = el('input', { type: 'range', min: '5', max: '82', value: '30' });
-    const lblF = el('span', { text: '15 sm' });
-    const inpF = el('input', { type: 'range', min: '8', max: '35', value: '15' });
-    const lblH = el('span', { text: '10 sm' });
-    const inpH = el('input', { type: 'range', min: '3', max: '18', value: '10' });
-
-    const chkRay3 = el('input', { type: 'checkbox', checked: 'true' });
-    const chkGrid = el('input', { type: 'checkbox', checked: 'true' });
-
-    const btnRec = el('button', { type: 'button', class: 'elab-btn elab-btn-p', text: '+ Jadvalga yozish' });
-    const btnReset = el('button', { type: 'button', class: 'elab-btn', text: '↺ Tiklash' });
-    const tbody = el('tbody');
-
-    const sideCol = el('div', { class: 'elab-side' }, [
-      el('div', { class: 'elab-tabs' }, [btnConv, btnConc]),
-      el('div', { class: 'elab-ctrl' }, [el('div', { class: 'elab-ctrl-top' }, [el('span', { text: 'Buyum masofasi (d):' }), lblD]), inpD]),
-      el('div', { class: 'elab-ctrl' }, [el('div', { class: 'elab-ctrl-top' }, [el('span', { text: 'Fokus masofasi (|F|):' }), lblF]), inpF]),
-      el('div', { class: 'elab-ctrl' }, [el('div', { class: 'elab-ctrl-top' }, [el('span', { text: 'Buyum balandligi (h):' }), lblH]), inpH]),
-      el('div', { style: 'display:flex;justify-content:space-between;font-size:0.82rem;' }, [
-        el('label', { style: 'display:flex;align-items:center;gap:5px;cursor:pointer;' }, [chkRay3, '3-nur (Fokus)']),
-        el('label', { style: 'display:flex;align-items:center;gap:5px;cursor:pointer;' }, [chkGrid, 'Millimetr to‘r'])
-      ]),
-      el('div', { class: 'elab-tabs' }, [btnRec, btnReset]),
-      el('div', { class: 'elab-tbl-wrap' }, [
-        el('table', { class: 'elab-tbl' }, [
-          el('thead', {}, [el('tr', {}, [el('th', { text: 'Turi' }), el('th', { text: 'F' }), el('th', { text: 'd' }), el('th', { text: 'f' }), el('th', { text: 'Γ' })])]),
-          tbody
-        ])
-      ])
-    ]);
-
-    host.appendChild(el('div', { class: 'elab-wrap' }, [stageCol, sideCol]));
     const st = {
-      isConvex: true,
-      d: 30,
-      fAbs: 15,
-      h: 10,
-      showRay3: true,
+      opticType: 'lens-conv',
+      objType: 'candle',
+      d: 32,
+      fAbs: 16,
+      h: 11,
+      showAllRays: false,
+      showRuler: true,
       showGrid: true,
-      dragging: false
+      drawerOpen: true,
+      dragTarget: null,
+      rulerX: 160,
+      rulerY: 340,
+      dragOffsetX: 0,
+      dragOffsetY: 0
     };
 
-    const SCALE = 4.6; // 1 sm = 4.6 piksel
+    const SCALE = 4.8;
+    const canvas = el('canvas', { class: 'phet-cnv', width: '920', height: '430' });
+    const ctx = canvas.getContext('2d');
 
-    function drawArrow(x1, y1, x2, y2, color, width = 3, dashed = false) {
+    const opticTypes = [
+      { id: 'lens-conv', label: '🔍 Yig‘uvchi linza' },
+      { id: 'lens-conc', label: '⏳ Sochuvchi linza' },
+      { id: 'mirror-conc', label: '🌘 Botik ko‘zgu' },
+      { id: 'mirror-conv', label: '🌒 Qavariq ko‘zgu' }
+    ];
+    const opticBtns = opticTypes.map(t => {
+      const b = el('button', { type: 'button', class: `phet-pill ${st.opticType === t.id ? 'active' : ''}`, text: t.label });
+      b.onclick = () => {
+        st.opticType = t.id;
+        opticBtns.forEach(btn => btn.classList.remove('active'));
+        b.classList.add('active');
+        render();
+      };
+      return b;
+    });
+
+    const toggleBtn = el('button', { type: 'button', class: 'phet-drawer-toggle', text: '⚙️ Sozlamalar' });
+    const drawer = el('div', { class: 'phet-drawer' });
+    toggleBtn.onclick = () => {
+      st.drawerOpen = !st.drawerOpen;
+      drawer.classList.toggle('collapsed', !st.drawerOpen);
+      toggleBtn.textContent = st.drawerOpen ? '✕ Yopish' : '⚙️ Sozlamalar';
+    };
+
+    const objTypes = [
+      { id: 'candle', icon: '🕯️', title: 'Sham' },
+      { id: 'arrow', icon: '⬆️', title: 'Strelka' },
+      { id: 'pencil', icon: '✏️', title: 'Qalam' },
+      { id: 'apple', icon: '🍎', title: 'Olma' }
+    ];
+    const objBtns = objTypes.map(o => {
+      const b = el('button', { type: 'button', class: `phet-obj-btn ${st.objType === o.id ? 'active' : ''}`, text: o.icon, title: o.title });
+      b.onclick = () => {
+        st.objType = o.id;
+        objBtns.forEach(btn => btn.classList.remove('active'));
+        b.classList.add('active');
+        render();
+      };
+      return b;
+    });
+
+    const lblD = el('span', { text: `${st.d} sm` });
+    const inpD = el('input', { type: 'range', min: '5', max: '85', value: st.d });
+    inpD.oninput = () => { st.d = +inpD.value; lblD.textContent = `${st.d} sm`; render(); };
+
+    const lblF = el('span', { text: `${st.fAbs} sm` });
+    const inpF = el('input', { type: 'range', min: '8', max: '35', value: st.fAbs });
+    inpF.oninput = () => { st.fAbs = +inpF.value; lblF.textContent = `${st.fAbs} sm`; render(); };
+
+    const lblH = el('span', { text: `${st.h} sm` });
+    const inpH = el('input', { type: 'range', min: '4', max: '18', value: st.h });
+    inpH.oninput = () => { st.h = +inpH.value; lblH.textContent = `${st.h} sm`; render(); };
+
+    const chkRuler = el('input', { type: 'checkbox', checked: 'true' });
+    chkRuler.onchange = () => { st.showRuler = chkRuler.checked; render(); };
+
+    const chkGrid = el('input', { type: 'checkbox', checked: 'true' });
+    chkGrid.onchange = () => { st.showGrid = chkGrid.checked; render(); };
+
+    const tbody = el('tbody');
+    const btnRec = el('button', { type: 'button', class: 'phet-act-btn primary', text: '+ Jadvalga' });
+    const btnReset = el('button', { type: 'button', class: 'phet-act-btn', text: '↺ Tiklash' });
+
+    drawer.append(
+      el('div', { class: 'phet-row' }, [
+        el('div', { class: 'phet-row-head' }, [el('span', { text: 'Buyum (rasm) turi:' }), el('span', { text: 'Sudrash mumkin' })]),
+        el('div', { class: 'phet-obj-grid' }, objBtns)
+      ]),
+      el('div', { class: 'phet-row' }, [el('div', { class: 'phet-row-head' }, [el('span', { text: 'Buyum masofasi (d):' }), lblD]), inpD]),
+      el('div', { class: 'phet-row' }, [el('div', { class: 'phet-row-head' }, [el('span', { text: 'Fokus masofasi (|F|):' }), lblF]), inpF]),
+      el('div', { class: 'phet-row' }, [el('div', { class: 'phet-row-head' }, [el('span', { text: 'Buyum o‘lchami (h):' }), lblH]), inpH]),
+      el('div', { class: 'phet-checks' }, [
+        el('label', { class: 'phet-chk' }, [chkRuler, '📏 Chizg‘ich']),
+        el('label', { class: 'phet-chk' }, [chkGrid, '🌐 To‘r chiziq'])
+      ]),
+      el('div', { class: 'phet-actions' }, [btnRec, btnReset])
+    );
+
+    const stage = el('div', { class: 'phet-stage' }, [
+      el('div', { class: 'phet-top-bar' }, opticBtns),
+      toggleBtn,
+      drawer,
+      canvas
+    ]);
+
+    const mF = el('b', { text: '32.0 sm' });
+    const mDptr = el('b', { text: '+6.25 dptr' });
+    const mGamma = el('b', { text: '1.00×' });
+    const mType = el('b', { text: "Haqiqiy, to'ntarilgan" });
+
+const bottomBar = el('div', { class: 'phet-bottom' }, [
+el('div', { class: 'phet-metrics' }, [
+el('div', { class: 'phet-m' }, ['Tasvir masofasi (f)', mF]),
+el('div', { class: 'phet-m' }, ['Optik kuch (D)', mDptr]),
+el('div', { class: 'phet-m' }, ['Kattalashtirish (Γ)', mGamma]),
+el('div', { class: 'phet-m' }, ['Tasvir holati', mType])
+]),
+el('div', { class: 'phet-tbl-box' }, [
+el('table', { class: 'phet-tbl' }, [
+el('thead', {}, [el('tr', {}, [el('th', { text: 'Optika' }), el('th', { text: 'F' }), el('th', { text: 'd' }), el('th', { text: 'f' }), el('th', { text: 'Γ' })])]),
+tbody
+])
+])
+]);
+host.append(stage, bottomBar);---
+
+### 2-qism: Canvas grafikasi (nurlar, linza/ko'zgu, buyum rasmlari va chizg'ich chizish)
+
+```javascript
+    function drawRay(x1, y1, x2, y2, color, dashed = false) {
       ctx.save();
       ctx.strokeStyle = color;
-      ctx.fillStyle = color;
-      ctx.lineWidth = width;
-      ctx.lineCap = 'round';
-      ctx.setLineDash(dashed ? [6, 5] : []);
-
+      ctx.lineWidth = dashed ? 1.5 : 2.2;
+      ctx.setLineDash(dashed ? [5, 5] : []);
       ctx.beginPath();
       ctx.moveTo(x1, y1);
       ctx.lineTo(x2, y2);
       ctx.stroke();
 
-      ctx.setLineDash([]);
-      const ang = Math.atan2(y2 - y1, x2 - x1);
-      const head = 10;
-      ctx.beginPath();
-      ctx.moveTo(x2, y2);
-      ctx.lineTo(x2 - head * Math.cos(ang - 0.45), y2 - head * Math.sin(ang - 0.45));
-      ctx.lineTo(x2 - head * Math.cos(ang + 0.45), y2 - head * Math.sin(ang + 0.45));
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    }
-
-    function drawGlassLens(cx, cy, halfH, isConvex) {
-      ctx.save();
-      const grad = ctx.createLinearGradient(cx - 18, cy, cx + 18, cy);
-      grad.addColorStop(0, 'rgba(56, 189, 248, 0.35)');
-      grad.addColorStop(0.5, 'rgba(186, 230, 253, 0.14)');
-      grad.addColorStop(1, 'rgba(56, 189, 248, 0.35)');
-
-      ctx.fillStyle = grad;
-      ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 2;
-
-      ctx.beginPath();
-      if (isConvex) {
-        ctx.moveTo(cx, cy - halfH);
-        ctx.quadraticCurveTo(cx + 22, cy, cx, cy + halfH);
-        ctx.quadraticCurveTo(cx - 22, cy, cx, cy - halfH);
-      } else {
-        ctx.moveTo(cx - 14, cy - halfH);
-        ctx.lineTo(cx + 14, cy - halfH);
-        ctx.quadraticCurveTo(cx + 3, cy, cx + 14, cy + halfH);
-        ctx.lineTo(cx - 14, cy + halfH);
-        ctx.quadraticCurveTo(cx - 3, cy, cx - 14, cy - halfH);
+      if (!dashed) {
+        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(mx + 6 * Math.cos(ang), my + 6 * Math.sin(ang));
+        ctx.lineTo(mx - 5 * Math.cos(ang - 0.5), my - 5 * Math.sin(ang - 0.5));
+        ctx.lineTo(mx - 5 * Math.cos(ang + 0.5), my - 5 * Math.sin(ang + 0.5));
+        ctx.closePath();
+        ctx.fill();
       }
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+      ctx.restore();
+    }
 
-      // Markaziy optik tekislik chizig'i
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+    function drawSubject(x, baseY, tipY, alpha = 1, isVirtual = false) {
+      const h = baseY - tipY;
+      const dir = h >= 0 ? 1 : -1;
+      const absH = Math.abs(h);
+      if (absH < 2 || absH > 600) return;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(x, baseY);
+      ctx.scale(1, dir);
+
+      if (st.objType === 'arrow') {
+        ctx.strokeStyle = isVirtual ? '#a855f7' : '#f59e0b';
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -absH);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, -absH - 2);
+        ctx.lineTo(-7, -absH + 10);
+        ctx.lineTo(7, -absH + 10);
+        ctx.closePath();
+        ctx.fill();
+      } else if (st.objType === 'candle') {
+        const bodyH = absH * 0.72;
+        const w = Math.max(8, absH * 0.18);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(-w / 2, -bodyH, w, bodyH);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.strokeRect(-w / 2, -bodyH, w, bodyH);
+        ctx.strokeStyle = '#334155';
+        ctx.beginPath();
+        ctx.moveTo(0, -bodyH);
+        ctx.lineTo(0, -bodyH - absH * 0.06);
+        ctx.stroke();
+        const flameH = absH * 0.24;
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.ellipse(0, -bodyH - flameH * 0.55, w * 0.45, flameH * 0.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.ellipse(0, -bodyH - flameH * 0.45, w * 0.22, flameH * 0.3, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (st.objType === 'pencil') {
+        const w = Math.max(7, absH * 0.15);
+        const tipH = absH * 0.22;
+        ctx.fillStyle = '#eab308';
+        ctx.fillRect(-w / 2, -(absH - tipH), w, absH - tipH);
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath();
+        ctx.moveTo(-w / 2, -(absH - tipH));
+        ctx.lineTo(w / 2, -(absH - tipH));
+        ctx.lineTo(0, -absH);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.2, -(absH - tipH * 0.35));
+        ctx.lineTo(w * 0.2, -(absH - tipH * 0.35));
+        ctx.lineTo(0, -absH);
+        ctx.closePath();
+        ctx.fill();
+      } else if (st.objType === 'apple') {
+        const r = absH * 0.42;
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(0, -r, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 1.9);
+        ctx.lineTo(3, -absH);
+        ctx.stroke();
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.ellipse(6, -r * 2.05, 6, 3, -0.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawOpticalElement(cx, cy, halfH) {
+      ctx.save();
+      if (st.opticType.startsWith('lens')) {
+        const isConv = st.opticType === 'lens-conv';
+        const grad = ctx.createLinearGradient(cx - 18, cy, cx + 18, cy);
+        grad.addColorStop(0, 'rgba(56, 189, 248, 0.38)');
+        grad.addColorStop(0.5, 'rgba(186, 230, 253, 0.12)');
+        grad.addColorStop(1, 'rgba(56, 189, 248, 0.38)');
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.2;
+
+        ctx.beginPath();
+        if (isConv) {
+          ctx.moveTo(cx, cy - halfH);
+          ctx.quadraticCurveTo(cx + 24, cy, cx, cy + halfH);
+          ctx.quadraticCurveTo(cx - 24, cy, cx, cy - halfH);
+        } else {
+          ctx.moveTo(cx - 14, cy - halfH);
+          ctx.lineTo(cx + 14, cy - halfH);
+          ctx.quadraticCurveTo(cx + 3, cy, cx + 14, cy + halfH);
+          ctx.lineTo(cx - 14, cy + halfH);
+          ctx.quadraticCurveTo(cx - 3, cy, cx - 14, cy - halfH);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        const isConc = st.opticType === 'mirror-conc';
+        const curve = isConc ? -26 : 26;
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - halfH);
+        ctx.quadraticCurveTo(cx + curve, cy, cx, cy + halfH);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+        ctx.lineWidth = 1.5;
+        for (let y = -halfH + 10; y <= halfH - 10; y += 12) {
+          const t = (y + halfH) / (2 * halfH);
+          const bx = cx + 2 * (1 - t) * t * curve;
+          ctx.beginPath();
+          ctx.moveTo(bx, cy + y);
+          ctx.lineTo(bx + 8, cy + y - 6);
+          ctx.stroke();
+        }
+      }
+
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
       ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.moveTo(cx, cy - halfH - 8);
-      ctx.lineTo(cx, cy + halfH + 8);
+      ctx.moveTo(cx, cy - halfH - 10);
+      ctx.lineTo(cx, cy + halfH + 10);
       ctx.stroke();
       ctx.restore();
     }
 
-    function drawBench(cx, cy, w, h) {
+    function drawRuler() {
+      if (!st.showRuler) return;
+      const rw = 360, rh = 34;
+      ctx.save();
+      ctx.translate(st.rulerX, st.rulerY);
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.88)';
+      ctx.strokeStyle = '#ca8a04';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(0, 0, rw, rh, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'bold 10px sans-serif';
+      for (let cm = 0; cm <= 70; cm += 2) {
+        const px = 12 + cm * SCALE;
+        if (px > rw - 10) break;
+        const isMajor = cm % 10 === 0;
+        ctx.beginPath();
+        ctx.moveTo(px, 0);
+        ctx.lineTo(px, isMajor ? 14 : 8);
+        ctx.stroke();
+        if (isMajor) ctx.fillText(`${cm}`, px - 6, 26);
+      }
+      ctx.restore();
+    }
+
+3-qism: Fizik hisob-kitoblar, asosiy render sikli va sichqoncha/sensor boshqaruvi
+
+javascript
+    function render() {
+      const W = canvas.width, H = canvas.height;
+      const cx = W / 2, cy = H / 2 + 15;
+      const halfH = 140;
+
       ctx.fillStyle = '#090d16';
-      ctx.fillRect(0, 0, w, h);
+      ctx.fillRect(0, 0, W, H);
 
       if (st.showGrid) {
-        ctx.save();
-        const step = 5 * SCALE;
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
         ctx.lineWidth = 1;
-        for (let x = cx % step; x < w; x += step) {
-          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        const step = 5 * SCALE;
+        for (let x = cx % step; x < W; x += step) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
         }
-        for (let y = cy % step; y < h; y += step) {
-          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        for (let y = cy % step; y < H; y += step) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
         }
-        ctx.restore();
       }
 
-      // Bosh optik o'q va santimetrli shkalalar
-      ctx.save();
-      ctx.strokeStyle = '#64748b';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(0, cy);
-      ctx.lineTo(w, cy);
+      ctx.lineTo(W, cy);
       ctx.stroke();
 
-      ctx.fillStyle = '#64748b';
-      ctx.font = '10px monospace';
-      ctx.textAlign = 'center';
-      for (let cm = -85; cm <= 85; cm += 10) {
-        if (cm === 0) continue;
-        const tx = cx + cm * SCALE;
-        if (tx > 15 && tx < w - 15) {
-          ctx.beginPath(); ctx.moveTo(tx, cy - 4); ctx.lineTo(tx, cy + 4); ctx.stroke();
-          ctx.fillText(Math.abs(cm) + '', tx, cy + 31);
-        }
-      }
-      ctx.restore();
-
-      // Haqiqiy shisha linza
-      drawGlassLens(cx, cy, 150, st.isConvex);
-
-      // F va 2F nuqtalar (yorqin ko'rinishda)
       const fPx = st.fAbs * SCALE;
-      const pts = [
-        { x: cx - fPx, t: 'F' },
-        { x: cx + fPx, t: 'F' },
-        { x: cx - 2 * fPx, t: '2F' },
-        { x: cx + 2 * fPx, t: '2F' }
-      ];
-      ctx.save();
-      ctx.fillStyle = '#fbbf24';
-      ctx.font = 'bold 12px sans-serif';
-      ctx.textAlign = 'center';
-      pts.forEach(p => {
-        if (p.x > 14 && p.x < w - 14) {
-          ctx.beginPath(); ctx.arc(p.x, cy, 4, 0, Math.PI * 2); ctx.fill();
-          ctx.fillText(p.t, p.x, cy + 17);
-        }
+      [-2, -1, 1, 2].forEach(mult => {
+        const fx = cx + mult * fPx;
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(fx, cy, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = '600 12px sans-serif';
+        ctx.fillText(Math.abs(mult) === 1 ? 'F' : '2F', fx - 7, cy + 18);
       });
-      ctx.fillStyle = '#38bdf8';
-      ctx.fillText('O', cx - 12, cy + 16);
-      ctx.restore();
-    }
-    function render() {
-      const w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2;
-      drawBench(cx, cy, w, h);
 
-      const F = st.isConvex ? st.fAbs : -st.fAbs;
+      drawOpticalElement(cx, cy, halfH);
+
+      const isLens = st.opticType.startsWith('lens');
+      const isConverging = st.opticType === 'lens-conv' || st.opticType === 'mirror-conc';
+      const F = isConverging ? st.fAbs : -st.fAbs;
       const d = st.d;
+
       const objX = cx - d * SCALE;
       const objTopY = cy - st.h * SCALE;
 
-      // Buyum (Yashil strelka + sudrash tutqichi)
-      drawArrow(objX, cy, objX, objTopY, '#22c55e', 3.2, false);
-      ctx.save();
-      ctx.fillStyle = 'rgba(34, 197, 94, 0.25)';
-      ctx.beginPath(); ctx.arc(objX, objTopY, 8, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-
-      const denom = d - F;
-      let fVal = Infinity, gamma = Infinity;
-      let typeText = "Tasvir cheksizlikda (∞)";
-
-      if (Math.abs(denom) > 0.001) {
-        fVal = (d * F) / denom;
-        gamma = Math.abs(fVal / d);
-        const sz = Math.abs(gamma - 1) < 0.02 ? 'teng' : (gamma > 1 ? 'kattalashgan' : 'kichiklashgan');
-        typeText = fVal > 0 ? `Haqiqiy, to'nkarilgan, ${sz}` : `Mavhum, to'g'ri, ${sz}`;
-      }
-
-      // Nurlar yo'lini chizish
-      ctx.save();
-      ctx.lineWidth = 1.7;
-
-      // 1-nur: Bosh optik o'qqa parallel -> fokusdan o'tadi
-      ctx.strokeStyle = '#f59e0b';
-      ctx.beginPath(); ctx.moveTo(objX, objTopY); ctx.lineTo(cx, objTopY); ctx.stroke();
-      const focusX = cx + F * SCALE;
-      const sl1 = (cy - objTopY) / (focusX - cx);
-      ctx.beginPath(); ctx.moveTo(cx, objTopY); ctx.lineTo(w, objTopY + sl1 * (w - cx)); ctx.stroke();
-
-      if (fVal < 0) {
-        ctx.save(); ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
-        ctx.beginPath(); ctx.moveTo(cx, objTopY); ctx.lineTo(0, objTopY - sl1 * cx); ctx.stroke();
-        ctx.restore();
-      }
-
-      // 2-nur: Optik markaz (O) orqali sinmasdan o'tuvchi nur
-      ctx.strokeStyle = '#38bdf8';
-      const sl2 = (cy - objTopY) / (cx - objX);
-      ctx.beginPath(); ctx.moveTo(objX, objTopY); ctx.lineTo(w, objTopY + sl2 * (w - objX)); ctx.stroke();
-
-      if (fVal < 0) {
-        ctx.save(); ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
-        ctx.beginPath(); ctx.moveTo(objX, objTopY); ctx.lineTo(0, objTopY - sl2 * objX); ctx.stroke();
-        ctx.restore();
-      }
-
-      // 3-nur: Oldingi fokusdan o'tib -> bosh optik o'qqa parallel ketuvchi nur
-      if (st.showRay3 && Math.abs(d - st.fAbs) > 0.5) {
-        const frontFocusX = cx - F * SCALE;
-        const sl3 = (cy - objTopY) / (frontFocusX - objX);
-        const hitY = objTopY + sl3 * (cx - objX);
-        if (Math.abs(hitY - cy) < 165) {
-          ctx.strokeStyle = '#a855f7';
-          ctx.beginPath(); ctx.moveTo(objX, objTopY); ctx.lineTo(cx, hitY); ctx.lineTo(w, hitY); ctx.stroke();
-          if (fVal < 0) {
-            ctx.save(); ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(168, 85, 247, 0.55)';
-            ctx.beginPath(); ctx.moveTo(cx, hitY); ctx.lineTo(0, hitY); ctx.stroke();
-            ctx.restore();
-          }
-        }
-      }
-      ctx.restore();
-
-      // Tasvirni chizish (Qizil strelka)
-      if (Number.isFinite(fVal)) {
-        const imgX = cx + fVal * SCALE;
-        const imgTopY = cy + (st.h * (fVal / d)) * SCALE;
-        if (imgX > -250 && imgX < w + 250) {
-          drawArrow(imgX, cy, imgX, imgTopY, '#f43f5e', 3.2, fVal < 0);
-        }
-        mF.textContent = `${fVal.toFixed(1)} sm`;
-        mGamma.textContent = `${gamma.toFixed(2)}×`;
+      let fVal, gamma, imgX, imgTopY, isReal, descText;
+      if (Math.abs(d - F) < 0.1) {
+        fVal = Infinity;
+        gamma = Infinity;
+        descText = 'Tasvir cheksizlikda';
       } else {
-        mF.textContent = '∞';
-        mGamma.textContent = '∞';
+        fVal = (d * F) / (d - F);
+        gamma = Math.abs(fVal / d);
+        isReal = fVal > 0;
+        const sideSign = isLens ? 1 : -1;
+        imgX = cx + sideSign * fVal * SCALE;
+        const imgH = st.h * (fVal / d);
+        imgTopY = cy + imgH * SCALE;
+
+        const sizeStr = Math.abs(gamma - 1) < 0.04 ? 'teng' : (gamma > 1 ? 'kattalashgan' : 'kichraygan');
+        descText = isReal ? `Haqiqiy, to'ntarilgan, ${sizeStr}` : `Mavhum, to'g'ri, ${sizeStr}`;
       }
 
-      const dptr = 100 / F;
-      mDptr.textContent = `${dptr > 0 ? '+' : ''}${dptr.toFixed(2)} dptr`;
-      mType.textContent = typeText;
+      const c1 = '#facc15', c2 = '#4ade80';
+      if (isLens) {
+        const focusRight = isConverging ? cx + fPx : cx - fPx;
+        drawRay(objX, objTopY, cx, objTopY, c1);
+        const slope1 = (cy - objTopY) / (focusRight - cx);
+        drawRay(cx, objTopY, W, objTopY + slope1 * (W - cx), c1);
+        if (!isConverging || d < st.fAbs) {
+          drawRay(cx, objTopY, 0, objTopY - slope1 * cx, c1, true);
+        }
+
+        const slope2 = (cy - objTopY) / (cx - objX);
+        drawRay(objX, objTopY, W, cy + slope2 * (W - cx), c2);
+        if (!isReal && Number.isFinite(fVal)) {
+          drawRay(objX, objTopY, 0, objTopY - slope2 * objX, c2, true);
+        }
+      } else {
+        const focusMirror = isConverging ? cx - fPx : cx + fPx;
+        drawRay(objX, objTopY, cx, objTopY, c1);
+        const slope1 = (cy - objTopY) / (focusMirror - cx);
+        drawRay(cx, objTopY, 0, objTopY - slope1 * cx, c1);
+        if (!isReal) {
+          drawRay(cx, objTopY, W, objTopY + slope1 * (W - cx), c1, true);
+        }
+
+        drawRay(objX, objTopY, cx, cy, c2);
+        const slope2 = -(cy - objTopY) / (cx - objX);
+        drawRay(cx, cy, 0, cy - slope2 * cx, c2);
+        if (!isReal) {
+          drawRay(cx, cy, W, cy + slope2 * (W - cx), c2, true);
+        }
+      }
+
+      drawSubject(objX, cy, objTopY, 1, false);
+      if (Number.isFinite(fVal) && Math.abs(imgX - cx) < 1500) {
+        drawSubject(imgX, cy, imgTopY, isReal ? 0.92 : 0.55, !isReal);
+      }
+
+      drawRuler();
+
+      mF.textContent = Number.isFinite(fVal) ? `${fVal.toFixed(1)} sm` : '∞';
+      mDptr.textContent = `${(100 / F).toFixed(2)} dptr`;
+      mGamma.textContent = Number.isFinite(gamma) ? `${gamma.toFixed(2)}×` : '∞';
+      mType.textContent = descText;
     }
 
-    // Skameyka ustida buyumni sichqoncha/barmoq bilan sudrash (Drag & Drop)
-    function updateDragFromEvent(e) {
+    function getPos(e) {
       const rect = canvas.getBoundingClientRect();
-      const t = (e.touches && e.touches.length > 0) ? e.touches[0] : e;
-      const px = ((t.clientX - rect.left) / rect.width) * canvas.width;
-      const py = ((t.clientY - rect.top) / rect.height) * canvas.height;
-      const cx = canvas.width / 2, cy = canvas.height / 2;
-
-      const newD = Math.round(Math.min(82, Math.max(5, (cx - px) / SCALE)));
-      const newH = Math.round(Math.min(18, Math.max(3, (cy - py) / SCALE)));
-      st.d = newD; inpD.value = String(newD); lblD.textContent = `${newD} sm`;
-      if (Math.abs(cy - py) > 10) {
-        st.h = newH; inpH.value = String(newH); lblH.textContent = `${newH} sm`;
-      }
-      render();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * (canvas.width / rect.width),
+        y: (clientY - rect.top) * (canvas.height / rect.height)
+      };
     }
 
-    canvas.addEventListener('mousedown', e => { st.dragging = true; updateDragFromEvent(e); });
-    window.addEventListener('mousemove', e => { if (st.dragging) updateDragFromEvent(e); });
-    window.addEventListener('mouseup', () => { st.dragging = false; });
-    canvas.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); st.dragging = true; updateDragFromEvent(e); }, { passive: false });
-    window.addEventListener('touchmove', e => { if (st.dragging) { if (e.cancelable) e.preventDefault(); updateDragFromEvent(e); } }, { passive: false });
-    window.addEventListener('touchend', () => { st.dragging = false; });
+    canvas.addEventListener('pointerdown', e => {
+      const p = getPos(e);
+      const cx = canvas.width / 2;
+      const objX = cx - st.d * SCALE;
 
-    // Panel tugmalari va slayderlar
-    btnConv.onclick = () => { st.isConvex = true; btnConv.classList.add('active'); btnConc.classList.remove('active'); render(); };
-    btnConc.onclick = () => { st.isConvex = false; btnConc.classList.add('active'); btnConv.classList.remove('active'); render(); };
-    inpD.oninput = () => { st.d = Number(inpD.value); lblD.textContent = `${st.d} sm`; render(); };
-    inpF.oninput = () => { st.fAbs = Number(inpF.value); lblF.textContent = `${st.fAbs} sm`; render(); };
-    inpH.oninput = () => { st.h = Number(inpH.value); lblH.textContent = `${st.h} sm`; render(); };
-    chkRay3.onchange = () => { st.showRay3 = chkRay3.checked; render(); };
-    chkGrid.onchange = () => { st.showGrid = chkGrid.checked; render(); };
+      if (st.showRuler && p.x >= st.rulerX && p.x <= st.rulerX + 360 && p.y >= st.rulerY && p.y <= st.rulerY + 34) {
+        st.dragTarget = 'ruler';
+        st.dragOffsetX = p.x - st.rulerX;
+        st.dragOffsetY = p.y - st.rulerY;
+        return;
+      }
+
+      if (Math.abs(p.x - objX) < 35) {
+        st.dragTarget = 'object';
+      }
+    });
+
+    window.addEventListener('pointermove', e => {
+      if (!st.dragTarget) return;
+      const p = getPos(e);
+      if (st.dragTarget === 'ruler') {
+        st.rulerX = Math.max(0, Math.min(canvas.width - 360, p.x - st.dragOffsetX));
+        st.rulerY = Math.max(0, Math.min(canvas.height - 34, p.y - st.dragOffsetY));
+        render();
+      } else if (st.dragTarget === 'object') {
+        const cx = canvas.width / 2;
+        const newD = Math.round(Math.max(5, Math.min(85, (cx - p.x) / SCALE)));
+        st.d = newD;
+        inpD.value = newD;
+        lblD.textContent = `${newD} sm`;
+        render();
+      }
+    });
+
+    window.addEventListener('pointerup', () => { st.dragTarget = null; });
 
     btnRec.onclick = () => {
-      const F = st.isConvex ? st.fAbs : -st.fAbs;
-      const denom = st.d - F;
-      const fStr = Math.abs(denom) > 0.001 ? ((st.d * F) / denom).toFixed(1) : '∞';
-      const gStr = Math.abs(denom) > 0.001 ? Math.abs(F / denom).toFixed(2) + '×' : '∞';
-      const tr = el('tr', {}, [
-        el('td', { text: st.isConvex ? "Yig'uvchi" : 'Sochuvchi' }),
-        el('td', { text: `${F} sm` }),
-        el('td', { text: `${st.d} sm` }),
-        el('td', { text: `${fStr} sm` }),
-        el('td', { text: gStr })
-      ]);
-      tbody.prepend(tr);
+      const isConv = st.opticType === 'lens-conv' || st.opticType === 'mirror-conc';
+      const F = isConv ? st.fAbs : -st.fAbs;
+      const fVal = Math.abs(st.d - F) < 0.1 ? Infinity : (st.d * F) / (st.d - F);
+      const gamma = Number.isFinite(fVal) ? Math.abs(fVal / st.d).toFixed(2) + '×' : '∞';
+      const shortName = { 'lens-conv': 'Yig‘. linza', 'lens-conc': 'Soch. linza', 'mirror-conc': 'Bot. ko‘zgu', 'mirror-conv': 'Qav. ko‘zgu' }[st.opticType];
+
+      tbody.prepend(el('tr', {}, [
+        el('td', { text: shortName }),
+        el('td', { text: `${F > 0 ? '+' : ''}${F}` }),
+        el('td', { text: `${st.d}` }),
+        el('td', { text: Number.isFinite(fVal) ? fVal.toFixed(1) : '∞' }),
+        el('td', { text: gamma })
+      ]));
     };
 
     btnReset.onclick = () => {
-      st.isConvex = true; st.d = 30; st.fAbs = 15; st.h = 10; st.showRay3 = true; st.showGrid = true;
-      btnConv.classList.add('active'); btnConc.classList.remove('active');
-      inpD.value = '30'; lblD.textContent = '30 sm';
-      inpF.value = '15'; lblF.textContent = '15 sm';
-      inpH.value = '10'; lblH.textContent = '10 sm';
-      chkRay3.checked = true; chkGrid.checked = true;
+      st.d = 32; st.fAbs = 16; st.h = 11;
+      inpD.value = 32; lblD.textContent = '32 sm';
+      inpF.value = 16; lblF.textContent = '16 sm';
+      inpH.value = 11; lblH.textContent = '11 sm';
       tbody.innerHTML = '';
       render();
     };
